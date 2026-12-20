@@ -1,0 +1,9 @@
+{
+  // ******************************
+  // Common settings
+  // ******************************
+  "editor.tabSize": 4,
+  "files.encoding": "utf8bom",
+  "files.eol": "\r\n",
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+}
