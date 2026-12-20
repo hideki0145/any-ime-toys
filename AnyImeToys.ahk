@@ -10,16 +10,18 @@
 ; 既存のインスタンスが存在する場合、終了して新たにインスタンスを開始する
 #SingleInstance Force
 
-; スクリプトのタスクトレイアイコンを非表示にする
-#NoTrayIcon
-
 ; 共通ライブラリ
 #Include lib\Ime.ahk
+
+; タスクトレイ
+#Include lib\Startup.ahk
+#Include lib\TrayMenu.ahk
 
 ; 機能
 #Include features\AltIme.ahk
 #Include features\VimIme.ahk
 
-; 各機能を開始する
+; 各機能とタスクトレイのメニューを開始する
 AltIme.Start()
 VimIme.Start()
+TrayMenu.Start()

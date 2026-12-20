@@ -15,6 +15,19 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウスボタンと組み合わせた場合は切り替えない |
 | VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | Insiders版も対象。キー入力はそのまま渡す |
 
+## Tray Menu
+
+タスクトレイに常駐し、アイコンの右クリックメニューから次の操作ができます。
+
+| メニュー | 動作 |
+| --- | --- |
+| スタートアップに登録 | Windowsサインイン時の自動起動を登録 又は 解除する(チェックありで登録済み) |
+| 終了 | スクリプトを終了する |
+
+- 登録先は `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `AnyImeToys` です。管理者権限は不要です。
+- 管理者権限で動作しているウィンドウ上では、各機能は動作しません。
+- 別の場所のexe 又は スクリプトが登録済みの場合や、タスクマネージャーで無効にされている場合はチェックなしで表示し、選択すると実行中のものに登録し直します。
+
 ## Files
 
 | ファイル | 内容 |
@@ -22,9 +35,11 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | `AnyImeToys.ahk` | メインスクリプト(ここから起動) |
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | VS Code上のCtrl+[ 又は EscでのIME OFF |
-| `images/AnyImeToys.ico` | exe用アイコン(Ahk2Exeの /icon で指定) |
+| `images/AnyImeToys.ico` | アイコン(Ahk2Exeの /icon で指定。未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
+| `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
+| `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー |
 
 ## Compile
 
