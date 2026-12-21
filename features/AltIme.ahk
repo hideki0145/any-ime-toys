@@ -3,7 +3,7 @@
 ;
 ; 左AltキーアップイベントでIMEのOFF
 ; 右AltキーアップイベントでIMEのON
-; Altを他のキー 又は マウスボタンと組み合わせて使った場合は切り替えない
+; Altを他のキー 又は マウス操作(ボタン/ホイール)と組み合わせて使った場合は切り替えない
 ; Altを長押しして離した場合は切り替えない
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
@@ -15,9 +15,12 @@ class AltIme {
     static Name := "AltIme"
     static Enabled := false
 
-    ; Altを他のキーと組み合わせて使ったかどうか
+    ; Altをマウス操作 又は 先に押下していたキーと組み合わせて使ったかどうか
     static LAltCombined := false
     static RAltCombined := false
+
+    ; Altを押下した後に、外部から送信されたマスク用のキー(vkFF)を受け取ったかどうか
+    static MaskKeyReceived := false
 
     ; キーリピートを判定するために、Altを最後に押下した時刻を記録する(0:押下していない)
     static LAltDownTick := 0
@@ -75,6 +78,22 @@ class AltIme {
         }
     }
 
+    ; Altが物理的に押下されていて、まだ組み合わせとして記録していないかどうか
+    ; ホイールを素早く回した場合などに、マウス操作のホットキーが連続して実行されないようにする
+    static NeedsCombinedCheck() {
+        return (GetKeyState("LAlt", "P") && !this.LAltCombined) || (GetKeyState("RAlt", "P") && !this.RAltCombined)
+    }
+
+    ; リモート操作では、操作する側で送信されたマスク用のキーも転送されることがある
+    static OnMaskKeyReceived() {
+        this.MaskKeyReceived := true
+    }
+
+    ; マスク用のキーには名前がないため、直前に押下したキーがマスク用のキーの場合は A_PriorKey が空になる
+    static IsPriorKeyAlt(alt) {
+        return A_PriorKey = alt || (this.MaskKeyReceived && A_PriorKey = "")
+    }
+
     static ResetCombinedState() {
         this.LAltCombined := false
         this.RAltCombined := false
@@ -106,6 +125,7 @@ class AltIme {
     ; 最初の押下時のみ組み合わせ状態を初期化し、上部メニューがアクティブになるのを抑制する
     ; 先に押下していたキー 及び 反対側のAltとの組み合わせも検出する
     static OnAltDown(side) {
+        this.MaskKeyReceived := false
         if (side = "L") {
             if (!this.IsRepeat(this.LAltDownTick)) {
                 this.LAltFirstDownTick := A_TickCount
@@ -129,16 +149,18 @@ class AltIme {
     }
 
     ; 長押しではない単押しだった場合のみIMEを切り替える
+    ; Altを押下してから他のキーを押下していれば、キーボードのキーと組み合わせて使ったとみなす
+    ; このスクリプトが既定の SendLevel で送信したキーは A_PriorKey に含まれない
     ;   左Alt → IME OFF / 右Alt → IME ON
     static OnAltUp(side) {
         if (side = "L") {
-            if (!this.LAltCombined && !this.IsLongPress(this.LAltFirstDownTick)) {
+            if (!this.LAltCombined && this.IsPriorKeyAlt("LAlt") && !this.IsLongPress(this.LAltFirstDownTick)) {
                 Ime.SetOpen(false)
             }
             this.LAltCombined := false
             this.LAltDownTick := 0
         } else {
-            if (!this.RAltCombined && !this.IsLongPress(this.RAltFirstDownTick)) {
+            if (!this.RAltCombined && this.IsPriorKeyAlt("RAlt") && !this.IsLongPress(this.RAltFirstDownTick)) {
                 Ime.SetOpen(true)
             }
             this.RAltCombined := false
@@ -176,12 +198,12 @@ class AltIme {
     }
 }
 
-#HotIf AltIme.Enabled
+#HotIf AltIme.Enabled && AltIme.NeedsCombinedCheck()
 
-; Altとの組み合わせを検出する
+; Altとマウス操作の組み合わせを検出する
+; キーボードのキーとの組み合わせは、Altを離したときに A_PriorKey で判定する
 ; For reference, see: https://ahkscript.github.io/ja/docs/v2/KeyList.htm
 
-; マウス
 ; 一般的なボタン
 *~LButton::
 *~RButton::
@@ -189,165 +211,22 @@ class AltIme {
 ; 高度なボタン
 *~XButton1::
 *~XButton2::
-
-; キーボード
-; 単一文字キー
-*~a::
-*~b::
-*~c::
-*~d::
-*~e::
-*~f::
-*~g::
-*~h::
-*~i::
-*~j::
-*~k::
-*~l::
-*~m::
-*~n::
-*~o::
-*~p::
-*~q::
-*~r::
-*~s::
-*~t::
-*~u::
-*~v::
-*~w::
-*~x::
-*~y::
-*~z::
-*~1::
-*~2::
-*~3::
-*~4::
-*~5::
-*~6::
-*~7::
-*~8::
-*~9::
-*~0::
-*~`::
-*~~::
-*~!::
-*~@::
-*~#::
-*~$::
-*~%::
-*~^::
-*~&::
-*~*::
-*~(::
-*~)::
-*~-::
-*~_::
-*~=::
-*~+::
-*~[::
-*~{::
-*~]::
-*~}::
-*~\::
-*~|::
-*~;::
-*~'::
-*~"::
-*~,::
-*~<::
-*~.::
-*~>::
-*~/::
-*~?::
-
-; 一般的なキー
-*~CapsLock::
-*~Space::
-*~Tab::
-*~Enter::
-*~Esc::
-*~Backspace::
-
-; カーソル制御キー
-*~ScrollLock::
-*~Delete::
-*~Insert::
-*~Home::
-*~End::
-*~PgUp::
-*~PgDn::
-*~Up::
-*~Down::
-*~Left::
-*~Right::
-
-; テンキー
-*~Numpad0::
-*~Numpad1::
-*~Numpad2::
-*~Numpad3::
-*~Numpad4::
-*~Numpad5::
-*~Numpad6::
-*~Numpad7::
-*~Numpad8::
-*~Numpad9::
-*~NumpadDot::
-*~NumLock::
-*~NumpadDiv::
-*~NumpadMult::
-*~NumpadAdd::
-*~NumpadSub::
-*~NumpadEnter::
-
-; ファンクションキー
-*~F1::
-*~F2::
-*~F3::
-*~F4::
-*~F5::
-*~F6::
-*~F7::
-*~F8::
-*~F9::
-*~F10::
-*~F11::
-*~F12::
-*~F13::
-*~F14::
-*~F15::
-*~F16::
-*~F17::
-*~F18::
-*~F19::
-*~F20::
-*~F21::
-*~F22::
-*~F23::
-*~F24::
-
-; 修飾キー
-*~LWin::
-*~RWin::
-*~LControl::
-*~RControl::
-*~LShift::
-*~RShift::
-
-; その他のキー
-*~AppsKey::
-*~PrintScreen::
-*~Pause::
-*~Help::
-*~Sleep::
+; ホイール
+*~WheelDown::
+*~WheelUp::
+*~WheelLeft::
+*~WheelRight::
 {
     AltIme.MarkAsCombined()
 }
+
+#HotIf AltIme.Enabled
 
 ; 左右Altの押下と解放を処理する
 *~LAlt::AltIme.OnAltDown("L")
 *~RAlt::AltIme.OnAltDown("R")
 *~LAlt up::AltIme.OnAltUp("L")
 *~RAlt up::AltIme.OnAltUp("R")
+*~vkFF::AltIme.OnMaskKeyReceived()
 
 #HotIf

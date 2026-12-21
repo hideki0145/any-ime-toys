@@ -12,7 +12,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 
 | 機能 | 動作 | 補足 |
 | --- | --- | --- |
-| AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウスボタンと組み合わせた場合 及び 長押しした場合は切り替えない |
+| AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない |
 | VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | 対象アプリは設定ファイルで変更できる(既定はVS Code 及び VS Code Insiders)。キー入力はそのまま渡す |
 
 ## Tray Menu
