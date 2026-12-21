@@ -20,6 +20,12 @@ class Settings {
         return IniRead(this.Path, section, key, default)
     }
 
+    ; 値が存在しない場合 又は 整数でない場合は既定値を返す
+    static ReadInteger(section, key, default) {
+        value := IniRead(this.Path, section, key, default)
+        return IsInteger(value) ? Integer(value) : default
+    }
+
     ; 値が存在しない場合のみ書き込む(フォルダが存在しない場合は作成する)
     static WriteIfMissing(section, key, value) {
         try {

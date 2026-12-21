@@ -4,6 +4,7 @@
 ; 左AltキーアップイベントでIMEのOFF
 ; 右AltキーアップイベントでIMEのON
 ; Altを他のキー 又は マウスボタンと組み合わせて使った場合は切り替えない
+; Altを長押しして離した場合は切り替えない
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -26,6 +27,14 @@ class AltIme {
     ; リピート開始までの時間(最大1秒)より長く、解放を検出できなかった場合(権限の高いウィンドウ上で離したなど)に押下状態が残り続けない長さにする
     static RepeatTimeout := 1500
 
+    ; 長押しを判定するために、Altを最初に押下した時刻を記録する
+    static LAltFirstDownTick := 0
+    static RAltFirstDownTick := 0
+
+    ; 最初の押下からこの時間(ミリ秒)を超えて離した場合は長押しとみなす(0:判定しない)
+    static DefaultLongPressTime := 1000
+    static LongPressTime := 0
+
     ; Altを押下した時点で押下されていれば、組み合わせとして扱うキー 及び マウスボタン
     static PrecedingKeys := ["LControl", "RControl", "LShift", "RShift", "LWin", "RWin", "LButton", "RButton", "MButton", "XButton1", "XButton2"]
 
@@ -40,6 +49,7 @@ class AltIme {
 
         this.ResetCombinedState()
         this.Enabled := Settings.ReadBool(this.Name, "Enabled", true)
+        this.LongPressTime := Settings.ReadInteger(this.Name, "LongPressTime", this.DefaultLongPressTime)
     }
 
     ; 有効/無効を切り替えて設定ファイルに保存する
@@ -52,6 +62,7 @@ class AltIme {
     ; 設定ファイルに存在しない項目を既定値で書き込む
     static WriteDefaultSettings() {
         Settings.WriteIfMissing(this.Name, "Enabled", "1")
+        Settings.WriteIfMissing(this.Name, "LongPressTime", this.DefaultLongPressTime)
     }
 
     ; Altが物理的に押下されていれば、組み合わせて使ったことを記録する
@@ -88,11 +99,16 @@ class AltIme {
         return downTick != 0 && A_TickCount - downTick <= this.RepeatTimeout
     }
 
+    static IsLongPress(firstDownTick) {
+        return this.LongPressTime > 0 && A_TickCount - firstDownTick > this.LongPressTime
+    }
+
     ; 最初の押下時のみ組み合わせ状態を初期化し、上部メニューがアクティブになるのを抑制する
     ; 先に押下していたキー 及び 反対側のAltとの組み合わせも検出する
     static OnAltDown(side) {
         if (side = "L") {
             if (!this.IsRepeat(this.LAltDownTick)) {
+                this.LAltFirstDownTick := A_TickCount
                 this.LAltCombined := this.IsOtherKeyPressed("RAlt")
                 if (GetKeyState("RAlt", "P")) {
                     this.RAltCombined := true
@@ -101,6 +117,7 @@ class AltIme {
             this.LAltDownTick := A_TickCount
         } else {
             if (!this.IsRepeat(this.RAltDownTick)) {
+                this.RAltFirstDownTick := A_TickCount
                 this.RAltCombined := this.IsOtherKeyPressed("LAlt")
                 if (GetKeyState("LAlt", "P")) {
                     this.LAltCombined := true
@@ -111,17 +128,17 @@ class AltIme {
         this.MaskMenuActivation()
     }
 
-    ; 単押しだった場合のみIMEを切り替える
+    ; 長押しではない単押しだった場合のみIMEを切り替える
     ;   左Alt → IME OFF / 右Alt → IME ON
     static OnAltUp(side) {
         if (side = "L") {
-            if (!this.LAltCombined) {
+            if (!this.LAltCombined && !this.IsLongPress(this.LAltFirstDownTick)) {
                 Ime.SetOpen(false)
             }
             this.LAltCombined := false
             this.LAltDownTick := 0
         } else {
-            if (!this.RAltCombined) {
+            if (!this.RAltCombined && !this.IsLongPress(this.RAltFirstDownTick)) {
                 Ime.SetOpen(true)
             }
             this.RAltCombined := false

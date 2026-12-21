@@ -12,7 +12,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 
 | 機能 | 動作 | 補足 |
 | --- | --- | --- |
-| AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウスボタンと組み合わせた場合は切り替えない |
+| AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウスボタンと組み合わせた場合 及び 長押しした場合は切り替えない |
 | VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | 対象アプリは設定ファイルで変更できる(既定はVS Code 及び VS Code Insiders)。キー入力はそのまま渡す |
 
 ## Tray Menu
@@ -40,6 +40,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 ```ini
 [AltIme]
 Enabled=1
+LongPressTime=1000
 [VimIme]
 Enabled=1
 TargetApps=Code.exe,Code - Insiders.exe
@@ -48,6 +49,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | 項目 | 内容 | 既定値 |
 | --- | --- | --- |
 | `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1` |
+| `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
 | `TargetApps` | VimImeの対象アプリのexe名(カンマ区切り) | `Code.exe,Code - Insiders.exe` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
