@@ -49,6 +49,11 @@ class AltIme {
         Settings.WriteBool(this.Name, "Enabled", value)
     }
 
+    ; 設定ファイルに存在しない項目を既定値で書き込む
+    static WriteDefaultSettings() {
+        Settings.WriteIfMissing(this.Name, "Enabled", "1")
+    }
+
     ; Altが物理的に押下されていれば、組み合わせて使ったことを記録する
     static MarkAsCombined() {
         if (GetKeyState("LAlt", "P")) {

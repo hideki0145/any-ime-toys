@@ -15,6 +15,21 @@ class Settings {
         return IniRead(this.Path, section, key, default ? "1" : "0") = "1"
     }
 
+    ; 値が存在しない場合は既定値を返す
+    static ReadString(section, key, default) {
+        return IniRead(this.Path, section, key, default)
+    }
+
+    ; 値が存在しない場合のみ書き込む(フォルダが存在しない場合は作成する)
+    static WriteIfMissing(section, key, value) {
+        try {
+            IniRead(this.Path, section, key)
+        } catch {
+            DirCreate(this.Dir)
+            IniWrite(value, this.Path, section, key)
+        }
+    }
+
     ; フォルダが存在しない場合は作成する
     static WriteBool(section, key, value) {
         DirCreate(this.Dir)

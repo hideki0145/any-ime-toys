@@ -13,7 +13,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | 機能 | 動作 | 補足 |
 | --- | --- | --- |
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウスボタンと組み合わせた場合は切り替えない |
-| VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | Insiders版も対象。キー入力はそのまま渡す |
+| VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | 対象アプリは設定ファイルで変更できる(既定はVS Code 及び VS Code Insiders)。キー入力はそのまま渡す |
 
 ## Tray Menu
 
@@ -23,6 +23,8 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | --- | --- |
 | AltIme | AltImeを有効 又は 無効にする(チェックありで有効) |
 | VimIme | VimImeを有効 又は 無効にする(チェックありで有効) |
+| 設定ファイルを開く | 設定ファイルを既定のアプリで開く(存在しない項目は既定値で書き込む) |
+| 再読み込み | スクリプトを再起動し、設定ファイルの変更を反映する |
 | 一時停止 | 全ての機能を一時的に停止 又は 再開する(チェックありで停止中) |
 | スタートアップに登録 | Windowsサインイン時の自動起動を登録 又は 解除する(チェックありで登録済み) |
 | 終了 | スクリプトを終了する |
@@ -33,14 +35,22 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 
 ## Settings
 
-トレイメニューで切り替えた各機能の有効/無効は `%APPDATA%\AnyImeToys\AnyImeToys.ini` に保存し、次回起動時に復元します。`Enabled` は1で有効、0で無効です。ファイルが存在しない場合は全ての機能が有効になります。
+設定は `%APPDATA%\AnyImeToys\AnyImeToys.ini` に保存します。ファイル 又は 項目が存在しない場合は既定値で動作します。
 
 ```ini
 [AltIme]
 Enabled=1
 [VimIme]
 Enabled=1
+TargetApps=Code.exe,Code - Insiders.exe
 ```
+
+| 項目 | 内容 | 既定値 |
+| --- | --- | --- |
+| `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1` |
+| `TargetApps` | VimImeの対象アプリのexe名(カンマ区切り) | `Code.exe,Code - Insiders.exe` |
+
+- 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
 
 ## Files
 

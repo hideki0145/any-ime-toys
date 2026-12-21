@@ -2,15 +2,20 @@
 ; タスクトレイのアイコンとメニュー
 ;
 ; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
+; 設定ファイルを開く 及び スクリプトを再読み込みする
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
 
 class TrayMenu {
     static AppName := "AnyImeToys"
     static SuspendItem := "一時停止"
     static StartupItem := "スタートアップに登録"
+
+    ; メニューで有効/無効を切り替える機能のクラスの配列
+    static Features := []
 
     ; タスクトレイのアイコンとメニューを設定する
     ;   features  メニューで有効/無効を切り替える機能のクラスの配列
@@ -20,6 +25,7 @@ class TrayMenu {
             TraySetIcon(A_ScriptDir "\images\AnyImeToys.ico")
         }
         A_IconTip := this.AppName
+        this.Features := features
 
         tray := A_TrayMenu
         tray.Delete()
@@ -27,6 +33,9 @@ class TrayMenu {
             tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
             this.UpdateFeatureCheck(feature)
         }
+        tray.Add()
+        tray.Add("設定ファイルを開く", ObjBindMethod(this, "OpenSettings"))
+        tray.Add("再読み込み", (*) => Reload())
         tray.Add()
         tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
         tray.Add()
@@ -61,6 +70,18 @@ class TrayMenu {
             A_TrayMenu.Check(feature.Name)
         } else {
             A_TrayMenu.Uncheck(feature.Name)
+        }
+    }
+
+    ; 編集できるように、存在しない項目を既定値で書き込んでから開く
+    static OpenSettings(*) {
+        try {
+            for feature in this.Features {
+                feature.WriteDefaultSettings()
+            }
+            Run('"' Settings.Path '"')
+        } catch as e {
+            MsgBox("設定ファイルを開けませんでした。`n" e.Message, this.AppName, "Icon!")
         }
     }
 
