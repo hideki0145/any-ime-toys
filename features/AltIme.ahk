@@ -117,6 +117,9 @@ class AltIme {
 
     ; スリープ復帰などでキー状態が不整合になった場合に備えて、組み合わせ状態とAltの押下状態を初期化する
     static OnPowerBroadcast(wParam, _lParam, _msg, _hwnd) {
+        if (A_IsSuspended) {
+            return
+        }
         ; PBT_APMSUSPEND(4) / PBT_APMRESUMESUSPEND(7) / PBT_APMRESUMEAUTOMATIC(18)
         if (wParam = 4 || wParam = 7 || wParam = 18) {
             this.ResetCombinedState()
@@ -128,6 +131,9 @@ class AltIme {
     }
 
     static ReleaseAltStateAfterResume() {
+        if (A_IsSuspended) {
+            return
+        }
         Send("{Blind}{LAlt up}{RAlt up}")
         this.MaskMenuActivation()
     }

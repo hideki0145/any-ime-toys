@@ -21,6 +21,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 
 | メニュー | 動作 |
 | --- | --- |
+| 一時停止 | 全ての機能を一時的に停止 又は 再開する(チェックありで停止中) |
 | スタートアップに登録 | Windowsサインイン時の自動起動を登録 又は 解除する(チェックありで登録済み) |
 | 終了 | スクリプトを終了する |
 
@@ -39,7 +40,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | `images/AnyImeToys.png` | アイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
-| `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー |
+| `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(一時停止/スタートアップ登録) |
 
 ## Compile
 

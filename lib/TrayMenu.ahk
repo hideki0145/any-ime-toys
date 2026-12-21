@@ -1,7 +1,7 @@
 ﻿;------------------------------------------------------------
 ; タスクトレイのアイコンとメニュー
 ;
-; 右クリックメニューでスタートアップへの登録/解除を切り替える
+; 右クリックメニューで一時停止/スタートアップへの登録を切り替える
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -9,6 +9,7 @@
 
 class TrayMenu {
     static AppName := "AnyImeToys"
+    static SuspendItem := "一時停止"
     static StartupItem := "スタートアップに登録"
 
     static Start() {
@@ -20,6 +21,8 @@ class TrayMenu {
 
         tray := A_TrayMenu
         tray.Delete()
+        tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
+        tray.Add()
         tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
         tray.Add()
         tray.Add("終了", (*) => ExitApp())
@@ -34,6 +37,18 @@ class TrayMenu {
         ; WM_RBUTTONUP(0x205)
         if (lParam = 0x205) {
             this.UpdateStartupCheck()
+        }
+    }
+
+    ; 全てのホットキーの有効/無効を切り替える
+    static ToggleSuspend(*) {
+        Suspend(-1)
+        if (A_IsSuspended) {
+            A_TrayMenu.Check(this.SuspendItem)
+            A_IconTip := this.AppName "(一時停止中)"
+        } else {
+            A_TrayMenu.Uncheck(this.SuspendItem)
+            A_IconTip := this.AppName
         }
     }
 
