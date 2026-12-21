@@ -1,7 +1,7 @@
 ﻿;------------------------------------------------------------
 ; タスクトレイのアイコンとメニュー
 ;
-; 右クリックメニューで一時停止/スタートアップへの登録を切り替える
+; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -12,7 +12,9 @@ class TrayMenu {
     static SuspendItem := "一時停止"
     static StartupItem := "スタートアップに登録"
 
-    static Start() {
+    ; タスクトレイのアイコンとメニューを設定する
+    ;   features  メニューで有効/無効を切り替える機能のクラスの配列
+    static Start(features) {
         ; コンパイル済みの場合はexeのアイコンが使われる
         if (!A_IsCompiled) {
             TraySetIcon(A_ScriptDir "\images\AnyImeToys.ico")
@@ -21,6 +23,11 @@ class TrayMenu {
 
         tray := A_TrayMenu
         tray.Delete()
+        for feature in features {
+            tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
+            this.UpdateFeatureCheck(feature)
+        }
+        tray.Add()
         tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
         tray.Add()
         tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
@@ -37,6 +44,23 @@ class TrayMenu {
         ; WM_RBUTTONUP(0x205)
         if (lParam = 0x205) {
             this.UpdateStartupCheck()
+        }
+    }
+
+    static ToggleFeature(feature, *) {
+        try {
+            feature.SetEnabled(!feature.Enabled)
+        } catch as e {
+            MsgBox("設定の保存に失敗しました。`n" e.Message, this.AppName, "Icon!")
+        }
+        this.UpdateFeatureCheck(feature)
+    }
+
+    static UpdateFeatureCheck(feature) {
+        if (feature.Enabled) {
+            A_TrayMenu.Check(feature.Name)
+        } else {
+            A_TrayMenu.Uncheck(feature.Name)
         }
     }
 

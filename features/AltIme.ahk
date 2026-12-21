@@ -8,8 +8,10 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\..\lib\Ime.ahk
+#Include %A_LineFile%\..\..\lib\Settings.ahk
 
 class AltIme {
+    static Name := "AltIme"
     static Enabled := false
 
     ; Altを他のキーと組み合わせて使ったかどうか
@@ -37,7 +39,14 @@ class AltIme {
         OnMessage(0x218, ObjBindMethod(this, "OnPowerBroadcast"))
 
         this.ResetCombinedState()
-        this.Enabled := true
+        this.Enabled := Settings.ReadBool(this.Name, "Enabled", true)
+    }
+
+    ; 有効/無効を切り替えて設定ファイルに保存する
+    static SetEnabled(value) {
+        this.ResetCombinedState()
+        this.Enabled := value
+        Settings.WriteBool(this.Name, "Enabled", value)
     }
 
     ; Altが物理的に押下されていれば、組み合わせて使ったことを記録する
@@ -117,7 +126,7 @@ class AltIme {
 
     ; スリープ復帰などでキー状態が不整合になった場合に備えて、組み合わせ状態とAltの押下状態を初期化する
     static OnPowerBroadcast(wParam, _lParam, _msg, _hwnd) {
-        if (A_IsSuspended) {
+        if (!this.Enabled || A_IsSuspended) {
             return
         }
         ; PBT_APMSUSPEND(4) / PBT_APMRESUMESUSPEND(7) / PBT_APMRESUMEAUTOMATIC(18)
@@ -131,7 +140,7 @@ class AltIme {
     }
 
     static ReleaseAltStateAfterResume() {
-        if (A_IsSuspended) {
+        if (!this.Enabled || A_IsSuspended) {
             return
         }
         Send("{Blind}{LAlt up}{RAlt up}")

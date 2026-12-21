@@ -12,6 +12,7 @@
 
 ; 共通ライブラリ
 #Include lib\Ime.ahk
+#Include lib\Settings.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
@@ -24,4 +25,4 @@
 ; 各機能とタスクトレイのメニューを開始する
 AltIme.Start()
 VimIme.Start()
-TrayMenu.Start()
+TrayMenu.Start([AltIme, VimIme])
