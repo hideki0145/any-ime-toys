@@ -30,6 +30,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | リリースページを開く | GitHubのリリースページをブラウザで開く |
 | 終了 | スクリプトを終了する |
 
+- アイコンにマウスを合わせると、バージョンと動作しているAutoHotkeyのバージョンを表示します(未コンパイル時はAutoHotkeyのバージョンのみ)。
 - 登録先は `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `AnyImeToys` です。管理者権限は不要です。
 - 管理者権限で動作しているウィンドウ上では、各機能は動作しません。
 - 別の場所のexe 又は スクリプトが登録済みの場合や、タスクマネージャーで無効にされている場合はチェックなしで表示し、選択すると実行中のものに登録し直します。
@@ -67,6 +68,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
+| `lib/BuildInfo.ahk` | バージョンの情報 |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
 

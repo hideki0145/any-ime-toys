@@ -7,6 +7,7 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\BuildInfo.ahk
 #Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
 
@@ -19,6 +20,9 @@ class TrayMenu {
     ; メニューで有効/無効を切り替える機能のクラスの配列
     static Features := []
 
+    ; トレイアイコンのツールチップ(一時停止中以外)
+    static IconTip := ""
+
     ; タスクトレイのアイコンとメニューを設定する
     ;   features  メニューで有効/無効を切り替える機能のクラスの配列
     static Start(features) {
@@ -26,7 +30,8 @@ class TrayMenu {
         if (!A_IsCompiled) {
             TraySetIcon(A_ScriptDir "\images\AnyImeToys.ico")
         }
-        A_IconTip := this.AppName
+        this.IconTip := this.AppName this.GetVersionText()
+        A_IconTip := this.IconTip
         this.Features := features
 
         tray := A_TrayMenu
@@ -50,6 +55,11 @@ class TrayMenu {
 
         ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
         OnMessage(0x404, ObjBindMethod(this, "OnTrayNotify"))
+    }
+
+    static GetVersionText() {
+        version := BuildInfo.GetVersion()
+        return (version = "" ? "" : " " version) " (AutoHotkey " A_AhkVersion ")"
     }
 
     ; タスクマネージャーなどでの変更を反映するため、メニューを開く前に登録状態を確認する
@@ -94,10 +104,10 @@ class TrayMenu {
         Suspend(-1)
         if (A_IsSuspended) {
             A_TrayMenu.Check(this.SuspendItem)
-            A_IconTip := this.AppName "(一時停止中)"
+            A_IconTip := this.IconTip "(一時停止中)"
         } else {
             A_TrayMenu.Uncheck(this.SuspendItem)
-            A_IconTip := this.AppName
+            A_IconTip := this.IconTip
         }
     }
 
