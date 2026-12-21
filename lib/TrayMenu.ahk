@@ -3,6 +3,7 @@
 ;
 ; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
 ; 設定ファイルを開く 及び スクリプトを再読み込みする
+; リリースページをブラウザで開く
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -13,6 +14,7 @@ class TrayMenu {
     static AppName := "AnyImeToys"
     static SuspendItem := "一時停止"
     static StartupItem := "スタートアップに登録"
+    static ReleasesUrl := "https://github.com/hideki0145/any-ime-toys/releases"
 
     ; メニューで有効/無効を切り替える機能のクラスの配列
     static Features := []
@@ -40,6 +42,8 @@ class TrayMenu {
         tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
         tray.Add()
         tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
+        tray.Add()
+        tray.Add("リリースページを開く", ObjBindMethod(this, "OpenReleases"))
         tray.Add()
         tray.Add("終了", (*) => ExitApp())
         this.UpdateStartupCheck()
@@ -108,6 +112,14 @@ class TrayMenu {
             MsgBox("スタートアップの変更に失敗しました。`n" e.Message, this.AppName, "Icon!")
         }
         this.UpdateStartupCheck()
+    }
+
+    static OpenReleases(*) {
+        try {
+            Run(this.ReleasesUrl)
+        } catch as e {
+            MsgBox("リリースページを開けませんでした。`n" e.Message, this.AppName, "Icon!")
+        }
     }
 
     static UpdateStartupCheck() {
