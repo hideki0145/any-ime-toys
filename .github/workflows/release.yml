@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 同じバージョンのReleaseを同時に作成しない
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+
+env:
+  AHK_VERSION: "2.0.35"
+  AHK_SHA256: "d7f5b40cfadcdab20cf3f1534d0a27bc7cc1a269731e4c4dad8525ca018f1e45"
+  AHK2EXE_TAG: "Ahk2Exe1.1.37.02a2"
+  AHK2EXE_SHA256: "c29b8c3a5124850d79fc9e66e2ca79677c377d7f31631ad3022ba159c5d9e3be"
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # SetFileVersionを変更したコミットを探すために必要
+          fetch-depth: 0
+
+      - name: Check version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -nE 's/^;@Ahk2Exe-SetFileVersion[[:space:]]+([^[:space:]]+).*/\1/p' AnyImeToys.ahk)
+          if [ -z "$version" ]; then
+            echo "::error::SetFileVersionが見つかりません"
+            exit 1
+          fi
+          existing=$(git ls-remote --tags origin "refs/tags/v$version")
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -z "$existing" ]; then
+            commit=$(git log -1 --format=%H -G'^;@Ahk2Exe-SetFileVersion' -- AnyImeToys.ahk)
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.tag != '' || github.event_name != 'push'
+    runs-on: windows-latest
+    # Ahk2Exeがダイアログを表示して止まった場合に備える
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # プルリクエストと手動実行の場合は空になり、マージ後の内容 又は 選択したブランチを使う
+          ref: ${{ needs.check.outputs.commit }}
+          # 前回のタグを探すために必要
+          fetch-depth: 0
+
+      # AutoHotkeyを更新したときの、第三者のライセンスの見直し忘れを防ぐ
+      - name: Check third-party notices
+        shell: pwsh
+        run: |
+          $notices = Get-Content licenses\THIRD_PARTY_NOTICES.txt -Raw
+          if (-not $notices.Contains("AutoHotkey $($env:AHK_VERSION)の")) {
+            throw "THIRD_PARTY_NOTICES.txtが、AutoHotkey $($env:AHK_VERSION)に対応していません。新しいソースコードの著作権とライセンスの表示を確認して更新してください"
+          }
+
+      # AutoHotkey v2の標準のインストール先と同じ構成(Compiler 及び v2)に展開する
+      - name: Download AutoHotkey and Ahk2Exe
+        shell: pwsh
+        run: |
+          $ahkDir = "$env:RUNNER_TEMP\AutoHotkey"
+          $downloads = @(
+            @{ Repo = "AutoHotkey/AutoHotkey"; Tag = "v$env:AHK_VERSION"; File = "AutoHotkey_$env:AHK_VERSION.zip"; Hash = $env:AHK_SHA256; Dest = "v2" }
+            @{ Repo = "AutoHotkey/Ahk2Exe"; Tag = $env:AHK2EXE_TAG; File = "$env:AHK2EXE_TAG.zip"; Hash = $env:AHK2EXE_SHA256; Dest = "Compiler" }
+          )
+          foreach ($d in $downloads) {
+            gh release download $d.Tag --repo $d.Repo --pattern $d.File --dir $env:RUNNER_TEMP
+            if ($LASTEXITCODE -ne 0) { throw "$($d.File)のダウンロードに失敗しました" }
+            $zip = Join-Path $env:RUNNER_TEMP $d.File
+            if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $d.Hash) {
+              throw "$($d.File)のSHA256が一致しません"
+            }
+            Expand-Archive $zip -DestinationPath (Join-Path $ahkDir $d.Dest)
+          }
+          "AHK2EXE=$ahkDir\Compiler\Ahk2Exe.exe" >> $env:GITHUB_ENV
+
+      # 出力をパイプで受け取り、GUIアプリのAhk2Exeの終了を待つ
+      - name: Compile
+        shell: pwsh
+        run: |
+          & $env:AHK2EXE /in AnyImeToys.ahk /silent verbose 2>&1 | Write-Output
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path AnyImeToys.exe)) {
+            throw "コンパイルに失敗しました(終了コード: $LASTEXITCODE)"
+          }
+
+      # exeに含まれるAutoHotkeyはGPLのため、ライセンス文書とソースコードも配布する
+      - name: Package
+        shell: pwsh
+        run: |
+          # git 又は ghが失敗した場合に処理を中断する
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $version = (Select-String -Path AnyImeToys.ahk -Pattern '^;@Ahk2Exe-SetFileVersion\s+(\S+)').Matches[0].Groups[1].Value
+          New-Item dist -ItemType Directory
+          Copy-Item AnyImeToys.exe, licenses\GPL-3.0.txt, licenses\THIRD_PARTY_NOTICES.txt dist
+          Copy-Item LICENSE dist\LICENSE.txt
+          Copy-Item "$env:RUNNER_TEMP\AutoHotkey\v2\license.txt" dist\AutoHotkey_license.txt
+          (Get-Content licenses\README.txt -Raw).
+            Replace('{VERSION}', $version).
+            Replace('{AHK_VERSION}', $env:AHK_VERSION).
+            Replace('{COMMIT}', (git rev-parse HEAD)).
+            Replace('{DATE}', (Get-Date -AsUTC -Format 'yyyy-MM-dd')) |
+            Set-Content dist\README.txt -Encoding utf8BOM -NoNewline
+          git archive --output AnyImeToys_source.zip HEAD
+          gh release download "v$env:AHK_VERSION" --repo AutoHotkey/AutoHotkey --archive zip --output "AutoHotkey_$($env:AHK_VERSION)_source.zip"
+
+      - name: Upload artifact
+        if: needs.check.outputs.tag == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: AnyImeToys
+          path: |
+            dist
+            *_source.zip
+          retention-days: 7
+
+      - name: Create release
+        if: needs.check.outputs.tag != ''
+        shell: pwsh
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          # git 又は ghが失敗した場合に処理を中断する
+          $PSNativeCommandUseErrorActionPreference = $true
+          # ghの出力の日本語が文字化けするのを防ぐ
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+
+          $repoUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          $commit = git rev-parse HEAD
+          if (git tag --merged HEAD --list 'v*') {
+            $previous = git describe --tags --abbrev=0 --match 'v*'
+            $range = "$previous...$env:TAG"
+            $changelog = "compare/$range"
+          } else {
+            # 最初のReleaseでは前回のタグが存在しないため、最初のコミットからの一覧にする
+            $previous = git rev-list --max-parents=0 HEAD
+            $range = $env:TAG
+            $changelog = "commits/$range"
+          }
+          $changes = gh api --paginate "repos/$env:GITHUB_REPOSITORY/compare/$previous...$commit" --jq '.commits[]
+            | select(.parents | length == 1)
+            | "* \(.commit.message | split("\n")[0]) by @\(.author.login) in [`\(.sha[0:7])`](\(.html_url))"'
+          @(
+            "## What's Changed"
+            ""
+            $changes
+            ""
+            "**Full Changelog**: [``$range``]($repoUrl/$changelog)"
+          ) > "$env:RUNNER_TEMP\notes.md"
+
+          $package = "AnyImeToys_$($env:TAG.TrimStart('v')).zip"
+          Compress-Archive dist\* $package
+          gh release create $env:TAG $package "AutoHotkey_$($env:AHK_VERSION)_source.zip" --title $env:TAG --target $commit --notes-file "$env:RUNNER_TEMP\notes.md"

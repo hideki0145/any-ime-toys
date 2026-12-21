@@ -67,6 +67,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
+| `licenses/` | exeに同梱するライセンス文書 |
 
 ## Compile
 
@@ -76,6 +77,28 @@ TargetApps=Code.exe,Code - Insiders.exe
 
 - ベースファイル/アイコン/バージョン情報は `AnyImeToys.ahk` の `;@Ahk2Exe-` で始まるディレクティブで指定しています。
 - ベースファイルは `Ahk2Exe.exe` のフォルダから見た `..\v2\AutoHotkey64.exe` を使います(AutoHotkey v2の標準のインストール先の構成)。
+
+## Release
+
+mainブランチにpushすると、GitHub Actions(`.github/workflows/release.yml`)でSetFileVersionを確認し、同じバージョンのタグが存在しない場合はexeのコンパイル/タグの作成/Releaseの作成を自動で行います。
+
+1. `AnyImeToys.ahk` の `;@Ahk2Exe-SetFileVersion` を新しいバージョンに変更してコミットする
+2. プルリクエストを作成し、mainブランチにマージする(例: 1.0.0の場合は `v1.0.0` のタグとReleaseが作成される)
+
+- コンパイルとタグの対象は、SetFileVersionを最後に変更したコミットです。後に続くコミットをまとめてマージした場合も、そのコミットにタグが付きます。
+- Releaseには、exeとライセンス文書をまとめたZIPと、AutoHotkeyのソースコードを添付します。
+- リリースノートには、前回のタグ(最初のReleaseでは最初のコミット)から対象のコミットまでの一覧を載せます。
+- コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionをさらに新しいバージョンに変更し、mainブランチにマージします。
+- プルリクエストを作成 又は 更新した場合と、Actionsの画面から手動で実行した場合は、Releaseは作成せず、同じ内容をArtifactとして7日間保存します。
+- コンパイルに使うAutoHotkey 及び Ahk2Exeのバージョンは、ワークフローの `env` で固定しています(SHA256も照合)。
+- AutoHotkeyのバージョンを更新する場合は、`licenses/THIRD_PARTY_NOTICES.txt` の内容とバージョンも見直します。バージョンが一致しない場合は、コンパイルを失敗させます。
+- exeのプロパティのファイルバージョンにはこのスクリプトのバージョン、製品バージョンにはコンパイルに使ったAutoHotkeyのバージョンが入ります。
+
+## License
+
+このリポジトリのソースコードと画像は、[MIT License](LICENSE)です。
+
+Releaseのexeには、AutoHotkey本体を含むため、exeは[GPL v3](https://www.gnu.org/licenses/gpl-3.0.html)の条件で配布します。AutoHotkeyに含まれる第三者のソフトウェアのライセンスは、exeに同梱の `THIRD_PARTY_NOTICES.txt` に記載しています。AutoHotkeyのソースコードは、exeと同じReleaseに添付しています。
 
 ## Copyright
 
