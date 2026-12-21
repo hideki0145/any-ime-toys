@@ -7,6 +7,17 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+; Ahk2Exeでコンパイルする際の設定
+; Baseのパスは Ahk2Exe.exe のフォルダからの相対パス
+;@Ahk2Exe-Base ..\v2\AutoHotkey64.exe
+;@Ahk2Exe-SetMainIcon %A_ScriptDir%\images\AnyImeToys.ico
+; 製品バージョンはコンパイルに使ったAutoHotkeyのバージョンのまま残す
+;@Ahk2Exe-SetFileVersion 0.0.0
+;@Ahk2Exe-SetName AnyImeToys
+;@Ahk2Exe-SetDescription AnyImeToys
+;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026 Hideki Miyamoto
+;@Ahk2Exe-SetOrigFilename AnyImeToys.exe
+
 ; 既存のインスタンスが存在する場合、終了して新たにインスタンスを開始する
 #SingleInstance Force
 

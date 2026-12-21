@@ -61,7 +61,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | `AnyImeToys.ahk` | メインスクリプト(ここから起動) |
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | VS Code上のCtrl+[ 又は EscでのIME OFF |
-| `images/AnyImeToys.ico` | アイコン(Ahk2Exeの /icon で指定。未コンパイル時はトレイアイコンに使用) |
+| `images/AnyImeToys.ico` | アイコン(exeのアイコン。未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
@@ -71,12 +71,11 @@ TargetApps=Code.exe,Code - Insiders.exe
 ## Compile
 
 ```PowerShell
-& "$env:LOCALAPPDATA\Programs\AutoHotkey\Compiler\Ahk2Exe.exe" `
-    /in ".\AnyImeToys.ahk" `
-    /out ".\AnyImeToys.exe" `
-    /icon ".\images\AnyImeToys.ico" `
-    /base "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe"
+& "$env:LOCALAPPDATA\Programs\AutoHotkey\Compiler\Ahk2Exe.exe" /in ".\AnyImeToys.ahk"
 ```
+
+- ベースファイル/アイコン/バージョン情報は `AnyImeToys.ahk` の `;@Ahk2Exe-` で始まるディレクティブで指定しています。
+- ベースファイルは `Ahk2Exe.exe` のフォルダから見た `..\v2\AutoHotkey64.exe` を使います(AutoHotkey v2の標準のインストール先の構成)。
 
 ## Copyright
 
