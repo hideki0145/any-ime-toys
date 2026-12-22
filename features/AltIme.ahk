@@ -5,6 +5,8 @@
 ; 右AltキーアップイベントでIMEのON
 ; Altを他のキー 又は マウス操作(ボタン/ホイール)と組み合わせて使った場合は切り替えない
 ; Altを長押しして離した場合は切り替えない
+; 除外アプリがアクティブな場合は切り替えない
+; 除外アプリは設定ファイルでexe名をカンマ区切りで指定する(既定はなし)
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -38,6 +40,14 @@ class AltIme {
     static DefaultLongPressTime := 1000
     static LongPressTime := 0
 
+    static DefaultExcludeApps := ""
+
+    ; 除外アプリのウィンドウグループ名
+    static ExcludeGroup := "AltImeExclude"
+
+    ; 除外アプリが1つも指定されていない場合はfalse
+    static HasExclude := false
+
     ; Altを押下した時点で押下されていれば、組み合わせとして扱うキー 及び マウスボタン
     static PrecedingKeys := ["LControl", "RControl", "LShift", "RShift", "LWin", "RWin", "LButton", "RButton", "MButton", "XButton1", "XButton2"]
 
@@ -49,6 +59,14 @@ class AltIme {
 
         ; スリープ/復帰の通知(WM_POWERBROADCAST)を受け取る
         OnMessage(0x218, ObjBindMethod(this, "OnPowerBroadcast"))
+
+        apps := Settings.ReadString(this.Name, "ExcludeApps", this.DefaultExcludeApps)
+        for exe in StrSplit(apps, ",", " `t") {
+            if (exe != "") {
+                GroupAdd(this.ExcludeGroup, "ahk_exe " exe)
+                this.HasExclude := true
+            }
+        }
 
         this.ResetCombinedState()
         this.Enabled := Settings.ReadBool(this.Name, "Enabled", true)
@@ -66,6 +84,12 @@ class AltIme {
     static WriteDefaultSettings() {
         Settings.WriteIfMissing(this.Name, "Enabled", "1")
         Settings.WriteIfMissing(this.Name, "LongPressTime", this.DefaultLongPressTime)
+        Settings.WriteIfMissing(this.Name, "ExcludeApps", this.DefaultExcludeApps)
+    }
+
+    ; 除外アプリが無い場合はウィンドウグループが作成されないため、判定しない
+    static IsExcludedActive() {
+        return this.HasExclude && WinActive("ahk_group " this.ExcludeGroup)
     }
 
     ; Altが物理的に押下されていれば、組み合わせて使ったことを記録する
@@ -124,12 +148,14 @@ class AltIme {
 
     ; 最初の押下時のみ組み合わせ状態を初期化し、上部メニューがアクティブになるのを抑制する
     ; 先に押下していたキー 及び 反対側のAltとの組み合わせも検出する
+    ; 除外アプリ上で押下した場合は、別のウィンドウへ移ってから離しても切り替えないように、組み合わせとして扱う
     static OnAltDown(side) {
+        excluded := this.IsExcludedActive()
         this.MaskKeyReceived := false
         if (side = "L") {
             if (!this.IsRepeat(this.LAltDownTick)) {
                 this.LAltFirstDownTick := A_TickCount
-                this.LAltCombined := this.IsOtherKeyPressed("RAlt")
+                this.LAltCombined := excluded || this.IsOtherKeyPressed("RAlt")
                 if (GetKeyState("RAlt", "P")) {
                     this.RAltCombined := true
                 }
@@ -138,29 +164,31 @@ class AltIme {
         } else {
             if (!this.IsRepeat(this.RAltDownTick)) {
                 this.RAltFirstDownTick := A_TickCount
-                this.RAltCombined := this.IsOtherKeyPressed("LAlt")
+                this.RAltCombined := excluded || this.IsOtherKeyPressed("LAlt")
                 if (GetKeyState("LAlt", "P")) {
                     this.LAltCombined := true
                 }
             }
             this.RAltDownTick := A_TickCount
         }
-        this.MaskMenuActivation()
+        if (!excluded) {
+            this.MaskMenuActivation()
+        }
     }
 
-    ; 長押しではない単押しだった場合のみIMEを切り替える
+    ; 除外アプリ上ではなく、長押しではない単押しだった場合のみIMEを切り替える
     ; Altを押下してから他のキーを押下していれば、キーボードのキーと組み合わせて使ったとみなす
     ; このスクリプトが既定の SendLevel で送信したキーは A_PriorKey に含まれない
     ;   左Alt → IME OFF / 右Alt → IME ON
     static OnAltUp(side) {
         if (side = "L") {
-            if (!this.LAltCombined && this.IsPriorKeyAlt("LAlt") && !this.IsLongPress(this.LAltFirstDownTick)) {
+            if (!this.LAltCombined && this.IsPriorKeyAlt("LAlt") && !this.IsLongPress(this.LAltFirstDownTick) && !this.IsExcludedActive()) {
                 Ime.SetOpen(false)
             }
             this.LAltCombined := false
             this.LAltDownTick := 0
         } else {
-            if (!this.RAltCombined && this.IsPriorKeyAlt("RAlt") && !this.IsLongPress(this.RAltFirstDownTick)) {
+            if (!this.RAltCombined && this.IsPriorKeyAlt("RAlt") && !this.IsLongPress(this.RAltFirstDownTick) && !this.IsExcludedActive()) {
                 Ime.SetOpen(true)
             }
             this.RAltCombined := false
