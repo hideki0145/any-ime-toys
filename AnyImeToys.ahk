@@ -3,7 +3,7 @@
 ;
 ; 機能:
 ;   AltIme  左Alt単押しでIME OFF、右Alt単押しでIME ON
-;   VimIme  VS Code上でCtrl+[ 又は Escと同時にIME OFF
+;   VimIme  対象アプリで対象キー(既定はEsc 又は Ctrl+[)を押下するとIME OFF
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 

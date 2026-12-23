@@ -1,8 +1,9 @@
 ﻿;------------------------------------------------------------
-; VimIme: Ctrl+[ 又は Escキーイベント実行時、同時にIMEをOFF
+; VimIme: 対象アプリで対象キーを押下するとIMEをOFF
 ;
 ; 対象アプリがアクティブな場合のみIMEをOFFにする
 ; 対象アプリは設定ファイルでexe名をカンマ区切りで指定する(既定はVS Code 及び VS Code Insiders)
+; 対象キーは設定ファイルでAutoHotkeyのホットキーの表記をカンマ区切りで指定する(既定はEsc 又は Ctrl+[)
 ; キーイベント自体はそのままアプリケーションへ渡す
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
@@ -15,6 +16,7 @@ class VimIme {
     static Enabled := false
 
     static DefaultTargetApps := "Code.exe,Code - Insiders.exe"
+    static DefaultTargetKeys := "Esc,^["
 
     ; IMEをOFFにする対象アプリのウィンドウグループ名
     static TargetGroup := "VimImeTarget"
@@ -30,7 +32,29 @@ class VimIme {
                 this.HasTarget := true
             }
         }
+        this.RegisterHotkeys()
         this.Enabled := Settings.ReadBool(this.Name, "Enabled", true)
+    }
+
+    ; 対象アプリがアクティブな場合のみ動作するホットキーを登録する
+    static RegisterHotkeys() {
+        invalidKeys := ""
+        HotIf((*) => this.Enabled && this.IsTargetActive())
+        for key in StrSplit(Settings.ReadString(this.Name, "TargetKeys", this.DefaultTargetKeys), ",", " `t") {
+            if (key = "") {
+                continue
+            }
+            try {
+                ; ~を付けて、キーイベントを乗っ取らないようにする
+                Hotkey("~" key, (*) => Ime.SetOpen(false))
+            } catch {
+                invalidKeys .= "`n" key
+            }
+        }
+        HotIf()
+        if (invalidKeys != "") {
+            MsgBox("VimImeのTargetKeysに使用できないキーがあります。" invalidKeys, "AnyImeToys", "Icon!")
+        }
     }
 
     ; 有効/無効を切り替えて設定ファイルに保存する
@@ -43,6 +67,7 @@ class VimIme {
     static WriteDefaultSettings() {
         Settings.WriteIfMissing(this.Name, "Enabled", "1")
         Settings.WriteIfMissing(this.Name, "TargetApps", this.DefaultTargetApps)
+        Settings.WriteIfMissing(this.Name, "TargetKeys", this.DefaultTargetKeys)
     }
 
     ; 対象アプリが無い場合はウィンドウグループが作成されないため、判定しない
@@ -50,11 +75,3 @@ class VimIme {
         return this.HasTarget && WinActive("ahk_group " this.TargetGroup)
     }
 }
-
-#HotIf VimIme.Enabled && VimIme.IsTargetActive()
-
-; キーイベントは乗っ取らない
-~^[::
-~Esc::Ime.SetOpen(false)
-
-#HotIf

@@ -13,7 +13,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | 機能 | 動作 | 補足 |
 | --- | --- | --- |
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない。除外アプリは設定ファイルで変更できる(既定はなし) |
-| VimIme | VS Code上でCtrl+[ 又は Escと同時にIME OFF | 対象アプリは設定ファイルで変更できる(既定はVS Code 及び VS Code Insiders)。キー入力はそのまま渡す |
+| VimIme | 対象アプリで対象キーを押下するとIME OFF | 対象アプリ 及び 対象キーは設定ファイルで変更できる(既定のアプリはVS Code 及び VS Code Insiders、既定のキーはEsc 又は Ctrl+[)。キー入力はそのまま渡す |
 
 ## Tray Menu
 
@@ -47,6 +47,7 @@ ExcludeApps=
 [VimIme]
 Enabled=1
 TargetApps=Code.exe,Code - Insiders.exe
+TargetKeys=Esc,^[
 ```
 
 | 項目 | 内容 | 既定値 |
@@ -55,6 +56,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
 | `ExcludeApps` | AltImeの除外アプリのexe名(カンマ区切り。例: `mstsc.exe,vmconnect.exe`) | なし |
 | `TargetApps` | VimImeの対象アプリのexe名(カンマ区切り) | `Code.exe,Code - Insiders.exe` |
+| `TargetKeys` | VimImeの対象キー(カンマ区切り。[AutoHotkeyのホットキーの表記](https://www.autohotkey.com/docs/v2/Hotkeys.htm)で指定する。例: `^[` はCtrl+[) | `Esc,^[` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
 
@@ -64,7 +66,7 @@ TargetApps=Code.exe,Code - Insiders.exe
 | --- | --- |
 | `AnyImeToys.ahk` | メインスクリプト(ここから起動) |
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
-| `features/VimIme.ahk` | VS Code上のCtrl+[ 又は EscでのIME OFF |
+| `features/VimIme.ahk` | 対象キーでのIME OFF |
 | `images/AnyImeToys.ico` | アイコン(exeのアイコン。未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
