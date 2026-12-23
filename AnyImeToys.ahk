@@ -11,6 +11,8 @@
 ; Baseのパスは Ahk2Exe.exe のフォルダからの相対パス
 ;@Ahk2Exe-Base ..\v2\AutoHotkey64.exe
 ;@Ahk2Exe-SetMainIcon %A_ScriptDir%\images\AnyImeToys.ico
+; 206は、AutoHotkeyが一時停止中のトレイアイコンに使うリソースID
+;@Ahk2Exe-AddResource %A_ScriptDir%\images\AnyImeToysSuspended.ico, 206
 ; 製品バージョンはコンパイルに使ったAutoHotkeyのバージョンのまま残す
 ;@Ahk2Exe-SetFileVersion 0.0.0
 ;@Ahk2Exe-SetName AnyImeToys

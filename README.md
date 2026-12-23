@@ -67,8 +67,10 @@ TargetKeys=Esc,^[
 | `AnyImeToys.ahk` | メインスクリプト(ここから起動) |
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | 対象キーでのIME OFF |
-| `images/AnyImeToys.ico` | アイコン(exeのアイコン。未コンパイル時はトレイアイコンに使用) |
-| `images/AnyImeToys.png` | アイコンの元画像 |
+| `images/AnyImeToys.ico` | アプリアイコン(コンパイル時はexeに埋め込み、未コンパイル時はトレイアイコンに使用) |
+| `images/AnyImeToys.png` | アプリアイコンの元画像 |
+| `images/AnyImeToysSuspended.ico` | 一時停止中のトレイアイコン(コンパイル時はexeに埋め込み、未コンパイル時はAutoHotkeyの標準のアイコンを使用) |
+| `images/AnyImeToysSuspended.png` | 一時停止中のトレイアイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
