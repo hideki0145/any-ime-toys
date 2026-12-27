@@ -14,7 +14,7 @@
 ; 206は、AutoHotkeyが一時停止中のトレイアイコンに使うリソースID
 ;@Ahk2Exe-AddResource %A_ScriptDir%\images\AnyImeToysSuspended.ico, 206
 ; 製品バージョンはコンパイルに使ったAutoHotkeyのバージョンのまま残す
-;@Ahk2Exe-SetFileVersion 0.0.0
+;@Ahk2Exe-SetFileVersion 1.0.0
 ;@Ahk2Exe-SetName AnyImeToys
 ;@Ahk2Exe-SetDescription AnyImeToys
 ;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026 Hideki Miyamoto
