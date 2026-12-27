@@ -1,0 +1,142 @@
+﻿;------------------------------------------------------------
+; タスクトレイのアイコンとメニュー
+;
+; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
+; 設定ファイルを開く 及び スクリプトを再読み込みする
+; リリースページをブラウザで開く
+;------------------------------------------------------------
+#Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\BuildInfo.ahk
+#Include %A_LineFile%\..\Settings.ahk
+#Include %A_LineFile%\..\Startup.ahk
+
+class TrayMenu {
+    static AppName := "AnyImeToys"
+    static SuspendItem := "一時停止"
+    static StartupItem := "スタートアップに登録"
+    static ReleasesUrl := "https://github.com/hideki0145/any-ime-toys/releases"
+
+    ; メニューで有効/無効を切り替える機能のクラスの配列
+    static Features := []
+
+    ; トレイアイコンのツールチップ(一時停止中以外)
+    static IconTip := ""
+
+    ; タスクトレイのアイコンとメニューを設定する
+    ;   features  メニューで有効/無効を切り替える機能のクラスの配列
+    static Start(features) {
+        ; コンパイル済みの場合はexeのアイコンが使われる
+        if (!A_IsCompiled) {
+            TraySetIcon(A_ScriptDir "\images\AnyImeToys.ico")
+        }
+        this.IconTip := this.AppName this.GetVersionText()
+        A_IconTip := this.IconTip
+        this.Features := features
+
+        tray := A_TrayMenu
+        tray.Delete()
+        for feature in features {
+            tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
+            this.UpdateFeatureCheck(feature)
+        }
+        tray.Add()
+        tray.Add("設定ファイルを開く", ObjBindMethod(this, "OpenSettings"))
+        tray.Add("再読み込み", (*) => Reload())
+        tray.Add()
+        tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
+        tray.Add()
+        tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
+        tray.Add()
+        tray.Add("リリースページを開く", ObjBindMethod(this, "OpenReleases"))
+        tray.Add()
+        tray.Add("終了", (*) => ExitApp())
+        this.UpdateStartupCheck()
+
+        ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
+        OnMessage(0x404, ObjBindMethod(this, "OnTrayNotify"))
+    }
+
+    static GetVersionText() {
+        version := BuildInfo.GetVersion()
+        return (version = "" ? "" : " " version) " (AutoHotkey " A_AhkVersion ")"
+    }
+
+    ; タスクマネージャーなどでの変更を反映するため、メニューを開く前に登録状態を確認する
+    static OnTrayNotify(_wParam, lParam, _msg, _hwnd) {
+        ; WM_RBUTTONUP(0x205)
+        if (lParam = 0x205) {
+            this.UpdateStartupCheck()
+        }
+    }
+
+    static ToggleFeature(feature, *) {
+        try {
+            feature.SetEnabled(!feature.Enabled)
+        } catch as e {
+            MsgBox("設定の保存に失敗しました。`n" e.Message, this.AppName, "Icon!")
+        }
+        this.UpdateFeatureCheck(feature)
+    }
+
+    static UpdateFeatureCheck(feature) {
+        if (feature.Enabled) {
+            A_TrayMenu.Check(feature.Name)
+        } else {
+            A_TrayMenu.Uncheck(feature.Name)
+        }
+    }
+
+    ; 編集できるように、存在しない項目を既定値で書き込んでから開く
+    static OpenSettings(*) {
+        try {
+            for feature in this.Features {
+                feature.WriteDefaultSettings()
+            }
+            Run('"' Settings.Path '"')
+        } catch as e {
+            MsgBox("設定ファイルを開けませんでした。`n" e.Message, this.AppName, "Icon!")
+        }
+    }
+
+    ; 全てのホットキーの有効/無効を切り替える
+    static ToggleSuspend(*) {
+        Suspend(-1)
+        if (A_IsSuspended) {
+            A_TrayMenu.Check(this.SuspendItem)
+            A_IconTip := this.IconTip "(一時停止中)"
+        } else {
+            A_TrayMenu.Uncheck(this.SuspendItem)
+            A_IconTip := this.IconTip
+        }
+    }
+
+    static ToggleStartup(*) {
+        try {
+            if (Startup.IsRegistered()) {
+                Startup.Unregister()
+            } else {
+                Startup.Register()
+            }
+        } catch as e {
+            MsgBox("スタートアップの変更に失敗しました。`n" e.Message, this.AppName, "Icon!")
+        }
+        this.UpdateStartupCheck()
+    }
+
+    static OpenReleases(*) {
+        try {
+            Run(this.ReleasesUrl)
+        } catch as e {
+            MsgBox("リリースページを開けませんでした。`n" e.Message, this.AppName, "Icon!")
+        }
+    }
+
+    static UpdateStartupCheck() {
+        if (Startup.IsRegistered()) {
+            A_TrayMenu.Check(this.StartupItem)
+        } else {
+            A_TrayMenu.Uncheck(this.StartupItem)
+        }
+    }
+}
