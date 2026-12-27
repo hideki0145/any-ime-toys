@@ -4,6 +4,7 @@
 ; 機能:
 ;   AltIme  左Alt単押しでIME OFF、右Alt単押しでIME ON
 ;   VimIme  対象アプリで対象キー(既定はEsc 又は Ctrl+[)を押下するとIME OFF
+;   ChatterCancel  キーボードのチャタリングによる入力を破棄
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -14,7 +15,7 @@
 ; 206は、AutoHotkeyが一時停止中のトレイアイコンに使うリソースID
 ;@Ahk2Exe-AddResource %A_ScriptDir%\images\AnyImeToysSuspended.ico, 206
 ; 製品バージョンはコンパイルに使ったAutoHotkeyのバージョンのまま残す
-;@Ahk2Exe-SetFileVersion 1.0.0
+;@Ahk2Exe-SetFileVersion 1.1.0
 ;@Ahk2Exe-SetName AnyImeToys
 ;@Ahk2Exe-SetDescription AnyImeToys
 ;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026 Hideki Miyamoto
@@ -25,18 +26,22 @@
 
 ; 共通ライブラリ
 #Include lib\Ime.ahk
+#Include lib\ChatterLog.ahk
 #Include lib\Settings.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
 #Include lib\BuildInfo.ahk
+#Include lib\VersionDialog.ahk
 #Include lib\TrayMenu.ahk
 
 ; 機能
 #Include features\AltIme.ahk
 #Include features\VimIme.ahk
+#Include features\ChatterCancel.ahk
 
 ; 各機能とタスクトレイのメニューを開始する
 AltIme.Start()
 VimIme.Start()
-TrayMenu.Start([AltIme, VimIme])
+ChatterCancel.Start()
+TrayMenu.Start([AltIme, VimIme, ChatterCancel])
