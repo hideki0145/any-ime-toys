@@ -14,6 +14,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | --- | --- | --- |
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない。除外アプリは設定ファイルで変更できる(既定はなし) |
 | VimIme | 対象アプリで対象キーを押下するとIME OFF | 対象アプリ 及び 対象キーは設定ファイルで変更できる(既定のアプリはVS Code 及び VS Code Insiders、既定のキーはEsc 又は Ctrl+[)。キー入力はそのまま渡す |
+| ChatterCancel | 同じキーを前回押下してから一定時間未満で再び押下した場合に、チャタリングとみなして破棄する | 既定は無効。間隔は設定ファイルで変更できる。間に別のキーを押下した場合/キーリピート/修飾キー/ソフトウェアが送信したキーは破棄しない |
 
 ## Tray Menu
 
@@ -23,8 +24,10 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | --- | --- |
 | AltIme | AltImeを有効 又は 無効にする(チェックありで有効) |
 | VimIme | VimImeを有効 又は 無効にする(チェックありで有効) |
+| ChatterCancel | ChatterCancelを有効 又は 無効にする(チェックありで有効) |
 | 設定ファイルを開く | 設定ファイルを既定のアプリで開く(存在しない項目は既定値で書き込む) |
 | 再読み込み | スクリプトを再起動し、設定ファイルの変更を反映する |
+| チャタリングの記録を表示 | ChatterCancelが破棄した押下の日時/キー/間隔を新しい順に表示する。記録はファイルに保存せず、終了 又は 再読み込みで消える |
 | 一時停止 | 全ての機能を一時的に停止 又は 再開する(チェックありで停止中) |
 | スタートアップに登録 | Windowsサインイン時の自動起動を登録 又は 解除する(チェックありで登録済み) |
 | リリースページを開く | GitHubのリリースページをブラウザで開く |
@@ -48,15 +51,23 @@ ExcludeApps=
 Enabled=1
 TargetApps=Code.exe,Code - Insiders.exe
 TargetKeys=Esc,^[
+[ChatterCancel]
+Enabled=0
+DownUpDownTime=50
+LogChatter=1
+LogMax=1000
 ```
 
 | 項目 | 内容 | 既定値 |
 | --- | --- | --- |
-| `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1` |
+| `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1`(ChatterCancelは `0`) |
 | `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
 | `ExcludeApps` | AltImeの除外アプリのexe名(カンマ区切り。例: `mstsc.exe,vmconnect.exe`) | なし |
 | `TargetApps` | VimImeの対象アプリのexe名(カンマ区切り) | `Code.exe,Code - Insiders.exe` |
 | `TargetKeys` | VimImeの対象キー(カンマ区切り。[AutoHotkeyのホットキーの表記](https://www.autohotkey.com/docs/v2/Hotkeys.htm)で指定する。例: `^[` はCtrl+[) | `Esc,^[` |
+| `DownUpDownTime` | ChatterCancelで同じキーを前回押下してからこの時間(ミリ秒)未満で再び押下した場合に破棄する | `50` |
+| `LogChatter` | ChatterCancelが破棄した押下を記録する(1) 又は 記録しない(0) | `1` |
+| `LogMax` | ChatterCancelの記録の最大件数。超えた場合は古いものから削除する。0で制限しない | `1000` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
 
@@ -67,11 +78,13 @@ TargetKeys=Esc,^[
 | `AnyImeToys.ahk` | メインスクリプト(ここから起動) |
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | 対象キーでのIME OFF |
+| `features/ChatterCancel.ahk` | チャタリングによる入力の破棄 |
 | `images/AnyImeToys.ico` | アプリアイコン(コンパイル時はexeに埋め込み、未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アプリアイコンの元画像 |
 | `images/AnyImeToysSuspended.ico` | 一時停止中のトレイアイコン(コンパイル時はexeに埋め込み、未コンパイル時はAutoHotkeyの標準のアイコンを使用) |
 | `images/AnyImeToysSuspended.png` | 一時停止中のトレイアイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
+| `lib/ChatterLog.ahk` | チャタリングの記録と表示 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
 | `lib/BuildInfo.ahk` | バージョンの情報 |
