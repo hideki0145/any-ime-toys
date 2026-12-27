@@ -1,0 +1,159 @@
+﻿;------------------------------------------------------------
+; Launcher: トレイアイコンの左クリックメニューからファイル/フォルダ/アプリを開く
+;
+; 設定ファイルの[LauncherMenu]セクションに「表示名=パス」の形式で登録する
+; [LauncherMenu.名前]セクションに登録した項目は、サブメニューにまとめる
+; サブメニューの位置は、[LauncherMenu]セクションに「表示名=[LauncherMenu.名前]」の形式で指定する
+; 表示名を「-」にした行は、区切り線として表示する
+; 引用符で囲んだパスの後ろは、起動するアプリへの引数として扱う
+; パスの後ろに「| アイコンのパス」を付けると、表示するアイコンを変更できる
+;------------------------------------------------------------
+#Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\..\lib\MenuPainter.ahk
+#Include %A_LineFile%\..\..\lib\Settings.ahk
+
+class Launcher {
+    ; メニューの項目を登録するセクション
+    static MenuSection := "LauncherMenu"
+
+    static RootMenu := Menu()
+
+    static Start() {
+        placedSections := Map()
+        placedSections.CaseSense := "Off"
+        for entry in Settings.ReadSection(this.MenuSection) {
+            if (RegExMatch(entry.Value, "i)^\[(" this.MenuSection "\..+)\]$", &match)) {
+                this.AddSubmenu(entry.Key, match[1])
+                placedSections[match[1]] := true
+            } else {
+                this.AddEntry(this.RootMenu, entry)
+            }
+        }
+        ; 位置を指定していないサブメニューは、末尾に区切り線を付けて追加する
+        for section in Settings.ReadSectionNames() {
+            if (InStr(section, this.MenuSection ".") = 1 && !placedSections.Has(section)) {
+                if (this.HasItem(this.RootMenu)) {
+                    this.RootMenu.Add()
+                }
+                this.AddSubmenu(SubStr(section, StrLen(this.MenuSection) + 2), section)
+            }
+        }
+        ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
+        OnMessage(0x404, ObjBindMethod(this, "OnTrayNotify"))
+    }
+
+    static OnTrayNotify(_wParam, lParam, _msg, _hwnd) {
+        ; WM_LBUTTONUP(0x202)
+        if (lParam = 0x202 && this.HasItem(this.RootMenu)) {
+            ; メニューを閉じるまで通知の処理が終わらなくなるため、後で表示する
+            SetTimer(ObjBindMethod(this, "ShowMenu"), -1)
+        }
+    }
+
+    static ShowMenu() {
+        CoordMode("Mouse", "Screen")
+        CoordMode("Menu", "Screen")
+        MouseGetPos(&x, &y)
+        loop MonitorGetCount() {
+            MonitorGet(A_Index, &left, &top, &right, &bottom)
+            if (x >= left && x < right && y >= top && y < bottom) {
+                ; タスクバーの上を基準にするとメニューがタスクバーに隠れるため、作業領域の中に移す
+                MonitorGetWorkArea(A_Index, &left, &top, &right, &bottom)
+                x := Min(Max(x, left), right - 1)
+                y := Min(Max(y, top), bottom - 1)
+                break
+            }
+        }
+        this.RootMenu.Show(x, y)
+    }
+
+    static AddSubmenu(label, section) {
+        submenu := Menu()
+        for entry in Settings.ReadSection(section) {
+            this.AddEntry(submenu, entry)
+        }
+        MenuPainter.AddItem(this.RootMenu, label, submenu)
+    }
+
+    ;   entry  設定ファイルの項目(Key:表示名 / Value:パス)
+    static AddEntry(targetMenu, entry) {
+        if (entry.Key = "-") {
+            targetMenu.Add()
+        } else if (entry.Value != "") {
+            target := this.ParseTarget(entry.Value)
+            MenuPainter.AddItem(targetMenu, entry.Key, ObjBindMethod(this, "Open", target), this.LoadCustomIcon(target.Icon) || this.GetIcon(target.Path))
+        }
+    }
+
+    static HasItem(targetMenu) {
+        return DllCall("GetMenuItemCount", "Ptr", targetMenu.Handle) > 0
+    }
+
+    ; パス/引数/アイコンのパスに分割する
+    static ParseTarget(value) {
+        value := this.ExpandEnvironment(value)
+        icon := ""
+        ; 引数の引用符の中にある | は区切りとして扱わない
+        if (RegExMatch(value, '^(.+?)\s*\|\s*("[^"|]+"|[^"|]+)$', &match)) {
+            value := match[1]
+            icon := Trim(match[2], '"')
+        }
+        if (RegExMatch(value, '^"([^"]+)"\s*(.*)$', &match)) {
+            return { Path: match[1], Arguments: match[2], Icon: icon }
+        }
+        return { Path: value, Arguments: "", Icon: icon }
+    }
+
+    static ExpandEnvironment(text) {
+        length := DllCall("ExpandEnvironmentStrings", "Str", text, "Ptr", 0, "UInt", 0)
+        expanded := Buffer(length * 2)
+        DllCall("ExpandEnvironmentStrings", "Str", text, "Ptr", expanded, "UInt", length)
+        return StrGet(expanded)
+    }
+
+    ; 指定されたファイルのアイコンのハンドルを返す(読み込めない場合は0)
+    static LoadCustomIcon(path) {
+        ; 共有フォルダに接続できない場合に待たされないように、固定ドライブ以外は読み込まない
+        if (!this.IsOnFixedDrive(path)) {
+            return 0
+        }
+        size := MenuPainter.IconSize
+        image := LoadPicture(path, "Icon1 w" size " h" size, &imageType)
+        ; IMAGE_ICON(1)
+        return imageType = 1 ? image : 0
+    }
+
+    ; パスに応じたアイコンのハンドルを返す(取得できない場合は0)
+    static GetIcon(path) {
+        SplitPath(path, , , &extension)
+        ; FILE_ATTRIBUTE_DIRECTORY(0x10) 又は FILE_ATTRIBUTE_NORMAL(0x80)
+        attributes := extension = "" ? 0x10 : 0x80
+        ; SHGFI_ICON(0x100) | SHGFI_SMALLICON(0x1)
+        flags := 0x101
+        if (extension != "exe" || !this.IsOnFixedDrive(path)) {
+            ; 共有フォルダに接続できない場合に待たされないように、パスにアクセスせず拡張子から取得する
+            ; SHGFI_USEFILEATTRIBUTES(0x10)
+            flags |= 0x10
+        }
+        ; SHFILEINFO構造体
+        info := Buffer(A_PtrSize + 688, 0)
+        result := DllCall("shell32\SHGetFileInfoW", "Str", path, "UInt", attributes, "Ptr", info, "UInt", info.Size, "UInt", flags, "Ptr")
+        return result ? NumGet(info, "Ptr") : 0
+    }
+
+    static IsOnFixedDrive(path) {
+        return path ~= "^[A-Za-z]:\\" && DriveGetType(SubStr(path, 1, 3)) = "Fixed"
+    }
+
+    static Open(target, *) {
+        ; SHELLEXECUTEINFO構造体
+        info := Buffer(A_PtrSize = 8 ? 112 : 60, 0)
+        ; 共有フォルダに接続できない場合にキー入力の処理が止まらないように、SEE_MASK_ASYNCOK(0x100000)を指定する
+        pos := NumPut("UInt", info.Size, "UInt", 0x100000, "Ptr", 0, "Ptr", 0, info)
+        ; SW_SHOWNORMAL(1)
+        NumPut("Ptr", StrPtr(target.Path), "Ptr", StrPtr(target.Arguments), "Ptr", 0, "Int", 1, pos)
+        ; 開けなかった場合のエラーはWindowsが表示する
+        DllCall("shell32\ShellExecuteExW", "Ptr", info)
+    }
+}

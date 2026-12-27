@@ -15,6 +15,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない。除外アプリは設定ファイルで変更できる(既定はなし) |
 | VimIme | 対象アプリで対象キーを押下するとIME OFF | 対象アプリ 及び 対象キーは設定ファイルで変更できる(既定のアプリはVS Code 及び VS Code Insiders、既定のキーはEsc 又は Ctrl+[)。キー入力はそのまま渡す |
 | ChatterCancel | 同じキーを前回押下してから一定時間未満で再び押下した場合に、チャタリングとみなして破棄する | 既定は無効。間隔は設定ファイルで変更できる。間に別のキーを押下した場合/キーリピート/修飾キー/ソフトウェアが送信したキーは破棄しない |
+| Launcher | アイコンの左クリックメニューから、登録したファイル/フォルダ/アプリを開く | 設定ファイルに登録した場合のみ動作する。一時停止中も使える |
 
 ## Tray Menu
 
@@ -73,6 +74,37 @@ LogMax=1000
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
 
+### Launcher
+
+`[LauncherMenu]` セクションに `表示名=パス` の形式で登録します。`[LauncherMenu.名前]` セクションに登録した項目は、サブメニューにまとめて表示します。
+
+```ini
+[LauncherMenu]
+サンプル.xlsx=\\ServerName\ShareName\サンプル 資料.xlsx
+-=
+フォルダ=[LauncherMenu.フォルダ]
+アプリを指定=[LauncherMenu.アプリを指定]
+-=
+サンプル.csv=C:\Path\To\サンプル.csv
+[LauncherMenu.フォルダ]
+サンプルフォルダ=C:\Path\To\Folder\ | C:\Path\To\サンプル.ico
+-=
+ドキュメント=%USERPROFILE%\Documents\
+[LauncherMenu.アプリを指定]
+サンプル.txt="%WINDIR%\notepad.exe" "C:\Path\To\サンプル.txt"
+```
+
+- 項目は設定ファイルに書いた順に表示します。
+- 区切り線を入れる場合は、その位置に `-=` と書きます。サブメニューの中でも使えます。
+- サブメニューの位置は、`[LauncherMenu]` セクションに `表示名=[LauncherMenu.名前]` の形式で指定します。指定しない場合は、メニューの末尾に区切り線を付けて表示します。
+- ファイルは関連付けられたアプリで開きます。別のアプリで開く場合は、`"アプリのパス" "ファイルのパス"` のようにそれぞれを引用符で囲みます。
+- アイコンを変更する場合は、`パス | アイコンのパス` のように `|` で区切って `.exe` 又は `.ico` のパスを書きます。共有フォルダなど、PC本体のドライブ以外にあるアイコンは使えません。
+- 共有フォルダのパスや `%USERPROFILE%` などの環境変数も使えます。空白を含むパスもそのまま書けます。
+- 項目を一時的に隠す場合は、行の先頭に `;` を付けます。
+- 表示名に `=` は使えません。また、表示名の先頭に `;` 又は `[` は使えません。
+- 登録したパスが存在するかどうかは、開くときまで確認しません。名前に `.` を含むフォルダは、パスの末尾に `\` を付けるとフォルダのアイコンで表示します。
+- 設定ファイルの文字コードはUTF-16 LE(BOM付き)のまま保存してください。UTF-8で保存すると日本語が文字化けします。
+
 ## Files
 
 | ファイル | 内容 |
@@ -81,12 +113,14 @@ LogMax=1000
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | 対象キーでのIME OFF |
 | `features/ChatterCancel.ahk` | チャタリングによる入力の破棄 |
+| `features/Launcher.ahk` | 左クリックメニューのランチャー |
 | `images/AnyImeToys.ico` | アプリアイコン(コンパイル時はexeに埋め込み、未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アプリアイコンの元画像 |
 | `images/AnyImeToysSuspended.ico` | 一時停止中のトレイアイコン(コンパイル時はexeに埋め込み、未コンパイル時はAutoHotkeyの標準のアイコンを使用) |
 | `images/AnyImeToysSuspended.png` | 一時停止中のトレイアイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/ChatterLog.ahk` | チャタリングの記録と表示 |
+| `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
 | `lib/BuildInfo.ahk` | バージョンとコンパイル元のコミットの情報 |
