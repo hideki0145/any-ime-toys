@@ -93,6 +93,17 @@ jobs:
           }
           "AHK2EXE=$ahkDir\Compiler\Ahk2Exe.exe" >> $env:GITHUB_ENV
 
+      - name: Write build info
+        shell: pwsh
+        run: |
+          $commit = git rev-parse HEAD
+          $date = git log -1 --format=%cI
+          $path = "lib\BuildInfo.ahk"
+          (Get-Content $path -Raw).
+            Replace('Commit := ""', "Commit := `"$commit`"").
+            Replace('Date := ""', "Date := `"$date`"") |
+            Set-Content $path -Encoding utf8BOM -NoNewline
+
       # 出力をパイプで受け取り、GUIアプリのAhk2Exeの終了を待つ
       - name: Compile
         shell: pwsh

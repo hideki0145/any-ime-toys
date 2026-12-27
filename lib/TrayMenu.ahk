@@ -4,6 +4,7 @@
 ; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
 ; 設定ファイルを開く 及び スクリプトを再読み込みする
 ; チャタリングの記録を表示する
+; バージョン情報を表示する
 ; リリースページをブラウザで開く
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
@@ -12,6 +13,7 @@
 #Include %A_LineFile%\..\ChatterLog.ahk
 #Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
+#Include %A_LineFile%\..\VersionDialog.ahk
 
 class TrayMenu {
     static AppName := "AnyImeToys"
@@ -52,6 +54,7 @@ class TrayMenu {
         tray.Add()
         tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
         tray.Add()
+        tray.Add("バージョン情報", (*) => VersionDialog.Show(this.AppName))
         tray.Add("リリースページを開く", ObjBindMethod(this, "OpenReleases"))
         tray.Add()
         tray.Add("終了", (*) => ExitApp())

@@ -32,6 +32,7 @@
 ; タスクトレイ
 #Include lib\Startup.ahk
 #Include lib\BuildInfo.ahk
+#Include lib\VersionDialog.ahk
 #Include lib\TrayMenu.ahk
 
 ; 機能
