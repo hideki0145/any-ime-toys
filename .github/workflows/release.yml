@@ -127,6 +127,7 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP\AutoHotkey\v2\license.txt" dist\AutoHotkey_license.txt
           (Get-Content licenses\README.txt -Raw).
             Replace('{VERSION}', $version).
+            Replace('{REPOSITORY}', $env:GITHUB_REPOSITORY).
             Replace('{AHK_VERSION}', $env:AHK_VERSION).
             Replace('{COMMIT}', (git rev-parse HEAD)).
             Replace('{DATE}', (Get-Date -AsUTC -Format 'yyyy-MM-dd')) |
