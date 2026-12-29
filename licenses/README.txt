@@ -29,7 +29,7 @@ AutoHotkeyのソースコードは変更していません。
 
 このファイルを含む配布物と同じ場所から、無料でダウンロードできます。
 
-- AnyImeToys: Releaseでは「Source code (zip)」、GitHub ActionsのArtifactでは AnyImeToys_source.zip (コミット: {COMMIT})
-- AutoHotkey: AutoHotkey_{AHK_VERSION}_source.zip
+- AnyImeToys: Releaseでは「Source code (zip)」、GitHub ActionsのArtifactでは「AnyImeToys_source.zip」(コミット: {COMMIT})
+- AutoHotkey: 「AutoHotkey_{AHK_VERSION}_source.zip」
 
 Release: https://github.com/hideki0145/any-ime-toys/releases

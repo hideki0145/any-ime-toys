@@ -10,7 +10,7 @@
 #Requires AutoHotkey v2.0
 
 ; Ahk2Exeでコンパイルする際の設定
-; Baseのパスは Ahk2Exe.exe のフォルダからの相対パス
+; BaseのパスはAhk2Exe.exeのフォルダからの相対パス
 ;@Ahk2Exe-Base ..\v2\AutoHotkey64.exe
 ;@Ahk2Exe-SetMainIcon %A_ScriptDir%\images\AnyImeToys.ico
 ; 206は、AutoHotkeyが一時停止中のトレイアイコンに使うリソースID

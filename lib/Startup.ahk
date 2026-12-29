@@ -21,7 +21,7 @@ class Startup {
         return '"' A_AhkPath '" "' A_ScriptFullPath '"'
     }
 
-    ; 実行中のexe 又は スクリプトが登録済み、かつ有効かどうか
+    ; 実行中のexe 又は スクリプトが登録済み かつ 有効かどうか
     static IsRegistered() {
         try {
             command := RegRead(this.RunKey, this.ValueName)

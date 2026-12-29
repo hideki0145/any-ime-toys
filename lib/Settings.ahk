@@ -1,7 +1,7 @@
 ﻿;------------------------------------------------------------
 ; 設定ファイルの読み書き
 ;
-; %APPDATA%\AnyImeToys\AnyImeToys.ini に保存する
+; %APPDATA%\AnyImeToys\AnyImeToys.iniに保存する
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
