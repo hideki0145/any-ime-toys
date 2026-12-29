@@ -1,7 +1,7 @@
 ﻿;------------------------------------------------------------
 ; 設定ファイルの読み書き
 ;
-; %APPDATA%\AnyImeToys\AnyImeToys.ini に保存する
+; %APPDATA%\AnyImeToys\AnyImeToys.iniに保存する
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -24,6 +24,22 @@ class Settings {
     static ReadInteger(section, key, default) {
         value := IniRead(this.Path, section, key, default)
         return IsInteger(value) ? Integer(value) : default
+    }
+
+    ; 全てのセクション名をファイル内の順で返す
+    static ReadSectionNames() {
+        return StrSplit(IniRead(this.Path, , , ""), "`n")
+    }
+
+    ; セクション内の全ての項目をファイル内の順で返す
+    static ReadSection(section) {
+        entries := []
+        for line in StrSplit(IniRead(this.Path, section, , ""), "`n") {
+            if (RegExMatch(line, "^\s*([^=]+?)\s*=\s*(.*?)\s*$", &match)) {
+                entries.Push({ Key: match[1], Value: match[2] })
+            }
+        }
+        return entries
     }
 
     ; 値が存在しない場合のみ書き込む(フォルダが存在しない場合は作成する)

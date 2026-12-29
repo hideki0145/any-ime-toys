@@ -70,7 +70,7 @@ class VimIme {
         Settings.WriteIfMissing(this.Name, "TargetKeys", this.DefaultTargetKeys)
     }
 
-    ; 対象アプリが無い場合はウィンドウグループが作成されないため、判定しない
+    ; 対象アプリがない場合はウィンドウグループが作成されないため、判定しない
     static IsTargetActive() {
         return this.HasTarget && WinActive("ahk_group " this.TargetGroup)
     }

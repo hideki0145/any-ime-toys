@@ -15,6 +15,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない。除外アプリは設定ファイルで変更できる(既定はなし) |
 | VimIme | 対象アプリで対象キーを押下するとIME OFF | 対象アプリ 及び 対象キーは設定ファイルで変更できる(既定のアプリはVS Code 及び VS Code Insiders、既定のキーはEsc 又は Ctrl+[)。キー入力はそのまま渡す |
 | ChatterCancel | 同じキーを前回押下してから一定時間未満で再び押下した場合に、チャタリングとみなして破棄する | 既定は無効。間隔は設定ファイルで変更できる。間に別のキーを押下した場合/キーリピート/修飾キー/ソフトウェアが送信したキーは破棄しない |
+| Launcher | アイコンの左クリック 又は ホットキーで開くメニューから、登録したファイル/フォルダ/アプリを開く | 設定ファイルに登録した場合のみ動作する。ホットキーは設定ファイルで指定する(既定はなし)。一時停止中も左クリックでは使える |
 
 ## Tray Menu
 
@@ -31,11 +32,13 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | 一時停止 | 全ての機能を一時的に停止 又は 再開する(チェックありで停止中) |
 | スタートアップに登録 | Windowsサインイン時の自動起動を登録 又は 解除する(チェックありで登録済み) |
 | バージョン情報 | バージョン/コミット/日時/AutoHotkeyのバージョン/Windowsのバージョンを表示する。[コピー(C)]ボタンで内容をクリップボードにコピーする |
+| 更新を確認 | 最新のReleaseを確認し、新しいバージョンがある場合は、確認の上でexeを入れ替えて再起動する |
 | リリースページを開く | GitHubのリリースページをブラウザで開く |
 | 終了 | スクリプトを終了する |
 
 - アイコンにマウスを合わせると、バージョンと動作しているAutoHotkeyのバージョンを表示します(未コンパイル時はAutoHotkeyのバージョンのみ)。
 - 「バージョン情報」のコミットと日時は、GitHub Actionsでコンパイルしたexeでのみ表示します。バージョンは未コンパイル時は表示しません。
+- 「更新を確認」はexeでのみ表示します。選択したときだけGitHubに接続し、入れ替えるのはexeのみです。exeのあるフォルダに書き込めない場合は更新できません。
 - 登録先は `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` の `AnyImeToys` です。管理者権限は不要です。
 - 管理者権限で動作しているウィンドウ上では、各機能は動作しません。
 - 別の場所のexe 又は スクリプトが登録済みの場合や、タスクマネージャーで無効にされている場合はチェックなしで表示し、選択すると実行中のものに登録し直します。
@@ -58,6 +61,9 @@ Enabled=0
 DownUpDownTime=50
 LogChatter=1
 LogMax=1000
+[Launcher]
+OpenKeys=
+OpenMonitor=focus
 ```
 
 | 項目 | 内容 | 既定値 |
@@ -70,8 +76,64 @@ LogMax=1000
 | `DownUpDownTime` | ChatterCancelで同じキーを前回押下してからこの時間(ミリ秒)未満で再び押下した場合に破棄する | `50` |
 | `LogChatter` | ChatterCancelが破棄した押下を記録する(1) 又は 記録しない(0) | `1` |
 | `LogMax` | ChatterCancelの記録の最大件数。超えた場合は古いものから削除する。0で制限しない | `1000` |
+| `OpenKeys` | Launcherのメニューを開くホットキー(カンマ区切り。詳細は「ホットキーで開く」を参照) | なし |
+| `OpenMonitor` | Launcherのメニューをホットキーで開くときのモニタ(`focus` / `cursor` / `primary`。詳細は「ホットキーで開く」を参照) | `focus` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
+
+### Launcher
+
+`[LauncherMenu]` セクションに `表示名=パス` の形式で登録します。 `[LauncherMenu.名前]` セクションに登録した項目は、サブメニューにまとめて表示します。
+
+```ini
+[LauncherMenu]
+サンプル.xlsx=\\ServerName\ShareName\サンプル 資料.xlsx
+-=
+フォルダ=[LauncherMenu.フォルダ]
+アプリを指定=[LauncherMenu.アプリを指定]
+-=
+サンプル.csv=C:\Path\To\サンプル.csv
+[LauncherMenu.フォルダ]
+サンプルフォルダ=C:\Path\To\Folder\ | C:\Path\To\サンプル.ico
+-=
+ドキュメント=%USERPROFILE%\Documents\
+[LauncherMenu.アプリを指定]
+サンプル.txt="%WINDIR%\notepad.exe" "C:\Path\To\サンプル.txt"
+```
+
+- 項目は設定ファイルに書いた順に表示します。
+- 区切り線を入れる場合は、その位置に `-=` と書きます。サブメニューの中でも使えます。
+- サブメニューの位置は、 `[LauncherMenu]` セクションに `表示名=[LauncherMenu.名前]` の形式で指定します。指定しない場合は、メニューの末尾に区切り線を付けて表示します。
+- ファイルは関連付けられたアプリで開きます。別のアプリで開く場合は、 `"アプリのパス" "ファイルのパス"` のようにそれぞれを引用符で囲みます。
+- アイコンを変更する場合は、 `パス | アイコンのパス` のように `|` で区切って `.exe` 又は `.ico` のパスを書きます。共有フォルダなど、PC本体のドライブ以外にあるアイコンは使えません。
+- 共有フォルダのパスや `%USERPROFILE%` などの環境変数も使えます。空白を含むパスもそのまま書けます。
+- 項目を一時的に隠す場合は、行の先頭に `;` を付けます。
+- 表示名に `=` は使えません。また、表示名の先頭に `;` 又は `[` は使えません。
+- 登録したパスが存在するかどうかは、開くときまで確認しません。名前に `.` を含むフォルダは、パスの末尾に `\` を付けるとフォルダのアイコンで表示します。
+- 設定ファイルの文字コードはUTF-16 LE(BOM付き)のまま保存してください。UTF-8で保存すると日本語が文字化けします。
+
+#### ホットキーで開く
+
+`[Launcher]` セクションの `OpenKeys` にキーを指定すると、マウスを使わずにメニューを開けます。
+
+```ini
+[Launcher]
+OpenKeys=^!l
+OpenMonitor=focus
+```
+
+メニューは、 `OpenMonitor` で指定したモニタの右下に表示します。
+
+| 値 | 表示するモニタ |
+| --- | --- |
+| `focus` | アクティブウィンドウがあるモニタ(既定)。デスクトップを選択中の場合は、メインのモニタ |
+| `cursor` | マウスカーソルがあるモニタ |
+| `primary` | メインのモニタ |
+
+- `OpenKeys` は[AutoHotkeyのホットキーの表記](https://www.autohotkey.com/docs/v2/Hotkeys.htm)で指定します(例: `^!l` はCtrl+Alt+L)。カンマ区切りで複数指定できます。
+- メニューの項目は↑ 又は ↓で選択し、Enterで開きます。サブメニューは→で開き、←で戻ります。Escで閉じます。
+- 指定したキーは他のアプリに渡しません。他のアプリで使っていないキーを指定してください。
+- 一時停止中はホットキーでは開けません。
 
 ## Files
 
@@ -81,16 +143,20 @@ LogMax=1000
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | 対象キーでのIME OFF |
 | `features/ChatterCancel.ahk` | チャタリングによる入力の破棄 |
+| `features/Launcher.ahk` | 左クリック 又は ホットキーで開くランチャー |
 | `images/AnyImeToys.ico` | アプリアイコン(コンパイル時はexeに埋め込み、未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アプリアイコンの元画像 |
 | `images/AnyImeToysSuspended.ico` | 一時停止中のトレイアイコン(コンパイル時はexeに埋め込み、未コンパイル時はAutoHotkeyの標準のアイコンを使用) |
 | `images/AnyImeToysSuspended.png` | 一時停止中のトレイアイコンの元画像 |
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/ChatterLog.ahk` | チャタリングの記録と表示 |
+| `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
+| `lib/DialogIcon.ahk` | ダイアログのタイトルバーに表示するアプリアイコン |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
-| `lib/BuildInfo.ahk` | バージョンとコンパイル元のコミットの情報 |
+| `lib/BuildInfo.ahk` | バージョン/コンパイル元のコミット/リポジトリの情報 |
 | `lib/VersionDialog.ahk` | バージョン情報のダイアログ |
+| `lib/Updater.ahk` | 最新のReleaseの確認とexeの入れ替え |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
 
@@ -114,10 +180,10 @@ mainブランチにpushすると、GitHub Actions(`.github/workflows/release.yml
 - コンパイルの直前に、対象のコミットのハッシュと日時を `lib/BuildInfo.ahk` に書き込みます(コミットはしません)。
 - Releaseには、exeとライセンス文書をまとめたZIPと、AutoHotkeyのソースコードを添付します。
 - リリースノートには、前回のタグ(最初のReleaseでは最初のコミット)から対象のコミットまでの一覧を載せます。
-- コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionをさらに新しいバージョンに変更し、mainブランチにマージします。
+- コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionを更に新しいバージョンに変更し、mainブランチにマージします。
 - プルリクエストを作成 又は 更新した場合と、Actionsの画面から手動で実行した場合は、Releaseは作成せず、同じ内容をArtifactとして7日間保存します。
 - コンパイルに使うAutoHotkey 及び Ahk2Exeのバージョンは、ワークフローの `env` で固定しています(SHA256も照合)。
-- AutoHotkeyのバージョンを更新する場合は、`licenses/THIRD_PARTY_NOTICES.txt` の内容とバージョンも見直します。バージョンが一致しない場合は、コンパイルを失敗させます。
+- AutoHotkeyのバージョンを更新する場合は、 `licenses/THIRD_PARTY_NOTICES.txt` の内容とバージョンも見直します。バージョンが一致しない場合は、コンパイルを失敗させます。
 - exeのプロパティのファイルバージョンにはこのスクリプトのバージョン、製品バージョンにはコンパイルに使ったAutoHotkeyのバージョンが入ります。
 
 ## License

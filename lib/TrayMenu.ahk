@@ -5,6 +5,7 @@
 ; 設定ファイルを開く 及び スクリプトを再読み込みする
 ; チャタリングの記録を表示する
 ; バージョン情報を表示する
+; アプリを更新する
 ; リリースページをブラウザで開く
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
@@ -13,22 +14,24 @@
 #Include %A_LineFile%\..\ChatterLog.ahk
 #Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
+#Include %A_LineFile%\..\Updater.ahk
 #Include %A_LineFile%\..\VersionDialog.ahk
 
 class TrayMenu {
     static AppName := "AnyImeToys"
     static SuspendItem := "一時停止"
     static StartupItem := "スタートアップに登録"
-    static ReleasesUrl := "https://github.com/hideki0145/any-ime-toys/releases"
+    static UpdateItem := "更新を確認"
+    static ReleasesUrl := "https://github.com/" BuildInfo.Repository "/releases"
 
-    ; メニューで有効/無効を切り替える機能のクラスの配列
+    ; 機能のクラスの配列
     static Features := []
 
     ; トレイアイコンのツールチップ(一時停止中以外)
     static IconTip := ""
 
     ; タスクトレイのアイコンとメニューを設定する
-    ;   features  メニューで有効/無効を切り替える機能のクラスの配列
+    ;   features  機能のクラスの配列(Enabledがある機能は、メニューで有効/無効を切り替えられる)
     static Start(features) {
         ; コンパイル済みの場合はexeのアイコンが使われる
         if (!A_IsCompiled) {
@@ -41,8 +44,10 @@ class TrayMenu {
         tray := A_TrayMenu
         tray.Delete()
         for feature in features {
-            tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
-            this.UpdateFeatureCheck(feature)
+            if (feature.HasProp("Enabled")) {
+                tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
+                this.UpdateFeatureCheck(feature)
+            }
         }
         tray.Add()
         tray.Add("設定ファイルを開く", ObjBindMethod(this, "OpenSettings"))
@@ -55,6 +60,9 @@ class TrayMenu {
         tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
         tray.Add()
         tray.Add("バージョン情報", (*) => VersionDialog.Show(this.AppName))
+        if (A_IsCompiled) {
+            tray.Add(this.UpdateItem, ObjBindMethod(this, "CheckForUpdate"))
+        }
         tray.Add("リリースページを開く", ObjBindMethod(this, "OpenReleases"))
         tray.Add()
         tray.Add("終了", (*) => ExitApp())
@@ -62,6 +70,8 @@ class TrayMenu {
 
         ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
         OnMessage(0x404, ObjBindMethod(this, "OnTrayNotify"))
+
+        Updater.Start(this.AppName)
     }
 
     static GetVersionText() {
@@ -129,6 +139,17 @@ class TrayMenu {
             MsgBox("スタートアップの変更に失敗しました。`n" e.Message, this.AppName, "Icon!")
         }
         this.UpdateStartupCheck()
+    }
+
+    static CheckForUpdate(*) {
+        ; 確認中 又は 更新中に、重ねて実行されるのを防ぐ
+        A_TrayMenu.Disable(this.UpdateItem)
+        try {
+            Updater.CheckForUpdate(this.AppName)
+        } catch as e {
+            MsgBox("更新できませんでした。`n" e.Message, this.AppName, "Icon!")
+        }
+        A_TrayMenu.Enable(this.UpdateItem)
     }
 
     static OpenReleases(*) {

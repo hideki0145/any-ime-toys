@@ -87,7 +87,7 @@ class AltIme {
         Settings.WriteIfMissing(this.Name, "ExcludeApps", this.DefaultExcludeApps)
     }
 
-    ; 除外アプリが無い場合はウィンドウグループが作成されないため、判定しない
+    ; 除外アプリがない場合はウィンドウグループが作成されないため、判定しない
     static IsExcludedActive() {
         return this.HasExclude && WinActive("ahk_group " this.ExcludeGroup)
     }
@@ -113,7 +113,7 @@ class AltIme {
         this.MaskKeyReceived := true
     }
 
-    ; マスク用のキーには名前がないため、直前に押下したキーがマスク用のキーの場合は A_PriorKey が空になる
+    ; マスク用のキーには名前がないため、直前に押下したキーがマスク用のキーの場合はA_PriorKeyが空になる
     static IsPriorKeyAlt(alt) {
         return A_PriorKey = alt || (this.MaskKeyReceived && A_PriorKey = "")
     }
@@ -178,7 +178,7 @@ class AltIme {
 
     ; 除外アプリ上ではなく、長押しではない単押しだった場合のみIMEを切り替える
     ; Altを押下してから他のキーを押下していれば、キーボードのキーと組み合わせて使ったとみなす
-    ; このスクリプトが既定の SendLevel で送信したキーは A_PriorKey に含まれない
+    ; このスクリプトが既定のSendLevelで送信したキーはA_PriorKeyに含まれない
     ;   左Alt → IME OFF / 右Alt → IME ON
     static OnAltUp(side) {
         if (side = "L") {
@@ -229,7 +229,7 @@ class AltIme {
 #HotIf AltIme.Enabled && AltIme.NeedsCombinedCheck()
 
 ; Altとマウス操作の組み合わせを検出する
-; キーボードのキーとの組み合わせは、Altを離したときに A_PriorKey で判定する
+; キーボードのキーとの組み合わせは、Altを離したときにA_PriorKeyで判定する
 ; For reference, see: https://ahkscript.github.io/ja/docs/v2/KeyList.htm
 
 ; 一般的なボタン

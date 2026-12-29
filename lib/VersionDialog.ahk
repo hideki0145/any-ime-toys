@@ -6,13 +6,10 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\BuildInfo.ahk
+#Include %A_LineFile%\..\DialogIcon.ahk
 
 class VersionDialog {
     static CopyButtonId := 100
-
-    ; SM_CXICON(11) 及び SM_CXSMICON(49)
-    static LargeIcon := this.LoadIcon(SysGet(11))
-    static SmallIcon := this.LoadIcon(SysGet(49))
     static Callback := CallbackCreate(ObjBindMethod(this, "OnNotify"), , 5)
 
     static Show(appName) {
@@ -61,19 +58,11 @@ class VersionDialog {
         return pressed
     }
 
-    ; タイトルバーとタスクバーのアイコンを設定する
     static OnNotify(hwnd, notification, _wParam, _lParam, _data) {
         ; TDN_CREATED(0)
         if (notification = 0) {
-            ; WM_SETICON(0x80)のICON_SMALL(0) 及び ICON_BIG(1)
-            SendMessage(0x80, 0, this.SmallIcon, hwnd)
-            SendMessage(0x80, 1, this.LargeIcon, hwnd)
+            DialogIcon.Set(hwnd)
         }
         return 0
-    }
-
-    static LoadIcon(size) {
-        path := A_IsCompiled ? A_ScriptFullPath : A_ScriptDir "\images\AnyImeToys.ico"
-        return LoadPicture(path, "Icon1 w" size " h" size, &_imageType)
     }
 }
