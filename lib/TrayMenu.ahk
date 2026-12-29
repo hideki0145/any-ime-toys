@@ -21,14 +21,14 @@ class TrayMenu {
     static StartupItem := "スタートアップに登録"
     static ReleasesUrl := "https://github.com/hideki0145/any-ime-toys/releases"
 
-    ; メニューで有効/無効を切り替える機能のクラスの配列
+    ; 機能のクラスの配列
     static Features := []
 
     ; トレイアイコンのツールチップ(一時停止中以外)
     static IconTip := ""
 
     ; タスクトレイのアイコンとメニューを設定する
-    ;   features  メニューで有効/無効を切り替える機能のクラスの配列
+    ;   features  機能のクラスの配列(Enabledがある機能は、メニューで有効/無効を切り替えられる)
     static Start(features) {
         ; コンパイル済みの場合はexeのアイコンが使われる
         if (!A_IsCompiled) {
@@ -41,8 +41,10 @@ class TrayMenu {
         tray := A_TrayMenu
         tray.Delete()
         for feature in features {
-            tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
-            this.UpdateFeatureCheck(feature)
+            if (feature.HasProp("Enabled")) {
+                tray.Add(feature.Name, ObjBindMethod(this, "ToggleFeature", feature))
+                this.UpdateFeatureCheck(feature)
+            }
         }
         tray.Add()
         tray.Add("設定ファイルを開く", ObjBindMethod(this, "OpenSettings"))

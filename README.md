@@ -15,7 +15,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 | AltIme | 左Alt単押しでIME OFF、右Alt単押しでIME ON | 他のキー 又は マウス操作(ボタン/ホイール)と組み合わせた場合 及び 長押しした場合は切り替えない。除外アプリは設定ファイルで変更できる(既定はなし) |
 | VimIme | 対象アプリで対象キーを押下するとIME OFF | 対象アプリ 及び 対象キーは設定ファイルで変更できる(既定のアプリはVS Code 及び VS Code Insiders、既定のキーはEsc 又は Ctrl+[)。キー入力はそのまま渡す |
 | ChatterCancel | 同じキーを前回押下してから一定時間未満で再び押下した場合に、チャタリングとみなして破棄する | 既定は無効。間隔は設定ファイルで変更できる。間に別のキーを押下した場合/キーリピート/修飾キー/ソフトウェアが送信したキーは破棄しない |
-| Launcher | アイコンの左クリックメニューから、登録したファイル/フォルダ/アプリを開く | 設定ファイルに登録した場合のみ動作する。一時停止中も使える |
+| Launcher | アイコンの左クリック 又は ホットキーで開くメニューから、登録したファイル/フォルダ/アプリを開く | 設定ファイルに登録した場合のみ動作する。ホットキーは設定ファイルで指定する(既定はなし)。一時停止中も左クリックでは使える |
 
 ## Tray Menu
 
@@ -59,6 +59,9 @@ Enabled=0
 DownUpDownTime=50
 LogChatter=1
 LogMax=1000
+[Launcher]
+OpenKeys=
+OpenMonitor=focus
 ```
 
 | 項目 | 内容 | 既定値 |
@@ -71,6 +74,8 @@ LogMax=1000
 | `DownUpDownTime` | ChatterCancelで同じキーを前回押下してからこの時間(ミリ秒)未満で再び押下した場合に破棄する | `50` |
 | `LogChatter` | ChatterCancelが破棄した押下を記録する(1) 又は 記録しない(0) | `1` |
 | `LogMax` | ChatterCancelの記録の最大件数。超えた場合は古いものから削除する。0で制限しない | `1000` |
+| `OpenKeys` | Launcherのメニューを開くホットキー(カンマ区切り。詳細は「ホットキーで開く」を参照) | なし |
+| `OpenMonitor` | Launcherのメニューをホットキーで開くときのモニタ(`focus` / `cursor` / `primary`。詳細は「ホットキーで開く」を参照) | `focus` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
 
@@ -105,6 +110,29 @@ LogMax=1000
 - 登録したパスが存在するかどうかは、開くときまで確認しません。名前に `.` を含むフォルダは、パスの末尾に `\` を付けるとフォルダのアイコンで表示します。
 - 設定ファイルの文字コードはUTF-16 LE(BOM付き)のまま保存してください。UTF-8で保存すると日本語が文字化けします。
 
+#### ホットキーで開く
+
+`[Launcher]` セクションの `OpenKeys` にキーを指定すると、マウスを使わずにメニューを開けます。
+
+```ini
+[Launcher]
+OpenKeys=^!l
+OpenMonitor=focus
+```
+
+メニューは、 `OpenMonitor` で指定したモニタの右下に表示します。
+
+| 値 | 表示するモニタ |
+| --- | --- |
+| `focus` | アクティブウィンドウがあるモニタ(既定)。デスクトップを選択中の場合は、メインのモニタ |
+| `cursor` | マウスカーソルがあるモニタ |
+| `primary` | メインのモニタ |
+
+- `OpenKeys` は[AutoHotkeyのホットキーの表記](https://www.autohotkey.com/docs/v2/Hotkeys.htm)で指定します(例: `^!l` はCtrl+Alt+L)。カンマ区切りで複数指定できます。
+- メニューの項目は↑ 又は ↓で選択し、Enterで開きます。サブメニューは→で開き、←で戻ります。Escで閉じます。
+- 指定したキーは他のアプリに渡しません。他のアプリで使っていないキーを指定してください。
+- 一時停止中はホットキーでは開けません。
+
 ## Files
 
 | ファイル | 内容 |
@@ -113,7 +141,7 @@ LogMax=1000
 | `features/AltIme.ahk` | 左右AltでのIME ON/OFF |
 | `features/VimIme.ahk` | 対象キーでのIME OFF |
 | `features/ChatterCancel.ahk` | チャタリングによる入力の破棄 |
-| `features/Launcher.ahk` | 左クリックメニューのランチャー |
+| `features/Launcher.ahk` | 左クリック 又は ホットキーで開くランチャー |
 | `images/AnyImeToys.ico` | アプリアイコン(コンパイル時はexeに埋め込み、未コンパイル時はトレイアイコンに使用) |
 | `images/AnyImeToys.png` | アプリアイコンの元画像 |
 | `images/AnyImeToysSuspended.ico` | 一時停止中のトレイアイコン(コンパイル時はexeに埋め込み、未コンパイル時はAutoHotkeyの標準のアイコンを使用) |

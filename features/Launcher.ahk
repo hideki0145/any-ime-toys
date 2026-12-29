@@ -1,5 +1,5 @@
 ﻿;------------------------------------------------------------
-; Launcher: トレイアイコンの左クリックメニューからファイル/フォルダ/アプリを開く
+; Launcher: トレイアイコンの左クリック 又は ホットキーで開くメニューからファイル/フォルダ/アプリを開く
 ;
 ; 設定ファイルの[LauncherMenu]セクションに「表示名=パス」の形式で登録する
 ; [LauncherMenu.名前]セクションに登録した項目は、サブメニューにまとめる
@@ -7,6 +7,8 @@
 ; 表示名を「-」にした行は、区切り線として表示する
 ; 引用符で囲んだパスの後ろは、起動するアプリへの引数として扱う
 ; パスの後ろに「| アイコンのパス」を付けると、表示するアイコンを変更できる
+; メニューを開くホットキーは設定ファイルでAutoHotkeyのホットキーの表記をカンマ区切りで指定する(既定はなし)
+; ホットキーで開くときのモニタは設定ファイルでfocus/cursor/primaryのいずれかを指定する(既定はfocus)
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -14,8 +16,13 @@
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
 class Launcher {
+    static Name := "Launcher"
+
     ; メニューの項目を登録するセクション
     static MenuSection := "LauncherMenu"
+
+    static DefaultOpenKeys := ""
+    static DefaultOpenMonitor := "focus"
 
     static RootMenu := Menu()
 
@@ -41,6 +48,34 @@ class Launcher {
         }
         ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
         OnMessage(0x404, ObjBindMethod(this, "OnTrayNotify"))
+        ; 項目がない場合は、他のアプリのキー入力を奪わないように登録しない
+        if (this.HasItem(this.RootMenu)) {
+            this.RegisterHotkeys()
+        }
+    }
+
+    ; 設定ファイルに存在しない項目を既定値で書き込む
+    static WriteDefaultSettings() {
+        Settings.WriteIfMissing(this.Name, "OpenKeys", this.DefaultOpenKeys)
+        Settings.WriteIfMissing(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
+    }
+
+    static RegisterHotkeys() {
+        openMonitor := Settings.ReadString(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
+        invalidKeys := ""
+        for key in StrSplit(Settings.ReadString(this.Name, "OpenKeys", this.DefaultOpenKeys), ",", " `t") {
+            if (key = "") {
+                continue
+            }
+            try {
+                Hotkey(key, (*) => this.ShowMenuAtBottomRight(this.GetMonitor(openMonitor)))
+            } catch {
+                invalidKeys .= "`n" key
+            }
+        }
+        if (invalidKeys != "") {
+            MsgBox("LauncherのOpenKeysに使用できないキーがあります。" invalidKeys, "AnyImeToys", "Icon!")
+        }
     }
 
     static OnTrayNotify(_wParam, lParam, _msg, _hwnd) {
@@ -65,6 +100,33 @@ class Launcher {
                 break
             }
         }
+        this.RootMenu.Show(x, y)
+    }
+
+    ; メニューを表示するモニタのハンドルを返す
+    ;   openMonitor  cursor 又は primary(それ以外はfocusとして扱う)
+    static GetMonitor(openMonitor) {
+        if (openMonitor = "cursor") {
+            DllCall("GetCursorPos", "Int64*", &point := 0)
+            ; MONITOR_DEFAULTTONEAREST(2)
+            return DllCall("MonitorFromPoint", "Int64", point, "UInt", 2, "Ptr")
+        }
+        ; デスクトップは全てのモニタにまたがるため、アクティブウィンドウがない場合と同様にメインのモニタとして扱う
+        isDesktop := WinActive("ahk_class Progman") || WinActive("ahk_class WorkerW")
+        hwnd := openMonitor = "primary" || isDesktop ? 0 : WinExist("A")
+        ; MONITOR_DEFAULTTOPRIMARY(1)
+        return DllCall("MonitorFromWindow", "Ptr", hwnd, "UInt", 1, "Ptr")
+    }
+
+    static ShowMenuAtBottomRight(monitor) {
+        ; MONITORINFO構造体
+        info := Buffer(40, 0)
+        NumPut("UInt", info.Size, info)
+        DllCall("GetMonitorInfoW", "Ptr", monitor, "Ptr", info)
+        ; 作業領域の右下
+        x := NumGet(info, 28, "Int") - 1
+        y := NumGet(info, 32, "Int") - 1
+        CoordMode("Menu", "Screen")
         this.RootMenu.Show(x, y)
     }
 

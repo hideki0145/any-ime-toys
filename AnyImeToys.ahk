@@ -5,7 +5,7 @@
 ;   AltIme  左Alt単押しでIME OFF、右Alt単押しでIME ON
 ;   VimIme  対象アプリで対象キー(既定はEsc 又は Ctrl+[)を押下するとIME OFF
 ;   ChatterCancel  キーボードのチャタリングによる入力を破棄
-;   Launcher  トレイアイコンの左クリックメニューからファイル/フォルダ/アプリを開く
+;   Launcher  トレイアイコンの左クリック 又は ホットキーで開くメニューからファイル/フォルダ/アプリを開く
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
@@ -48,4 +48,4 @@ AltIme.Start()
 VimIme.Start()
 ChatterCancel.Start()
 Launcher.Start()
-TrayMenu.Start([AltIme, VimIme, ChatterCancel])
+TrayMenu.Start([AltIme, VimIme, ChatterCancel, Launcher])
