@@ -1,9 +1,12 @@
 ﻿;------------------------------------------------------------
-; バージョンとコンパイル元のコミットの情報
+; バージョン/コンパイル元のコミット/リポジトリの情報
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
 class BuildInfo {
+    ; GitHubのリポジトリ(所有者/名前)
+    static Repository := "hideki0145/any-ime-toys"
+
     ; GitHub Actionsでのコンパイル時に、release.ymlが値を書き込む
     static Commit := ""
     static Date := ""

@@ -30,11 +30,13 @@
 #Include lib\ChatterLog.ahk
 #Include lib\MenuPainter.ahk
 #Include lib\Settings.ahk
+#Include lib\DialogIcon.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
 #Include lib\BuildInfo.ahk
 #Include lib\VersionDialog.ahk
+#Include lib\Updater.ahk
 #Include lib\TrayMenu.ahk
 
 ; 機能
@@ -42,6 +44,9 @@
 #Include features\VimIme.ahk
 #Include features\ChatterCancel.ahk
 #Include features\Launcher.ahk
+
+; MsgBoxにもアプリアイコンを表示する
+DialogIcon.Start()
 
 ; 各機能とタスクトレイのメニューを開始する
 AltIme.Start()
