@@ -16,23 +16,33 @@ OnError(ObjBindMethod(TestRunner, "OnUnhandledError"))
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 #Include %A_LineFile%\..\MenuThemeTest.ahk
 #Include %A_LineFile%\..\SettingsTest.ahk
+#Include %A_LineFile%\..\StartupTest.ahk
+#Include %A_LineFile%\..\UpdaterTest.ahk
+#Include %A_LineFile%\..\AltImeTest.ahk
 #Include %A_LineFile%\..\ChatterCancelTest.ahk
 #Include %A_LineFile%\..\LauncherTest.ahk
+#Include %A_LineFile%\..\DefaultSettingsTest.ahk
 
-TestRunner.Run([MenuThemeTest, SettingsTest, ChatterCancelTest, LauncherTest])
+TestRunner.Run([MenuThemeTest, SettingsTest, StartupTest, UpdaterTest, AltImeTest, ChatterCancelTest, LauncherTest, DefaultSettingsTest])
 
 class TestRunner {
     static TempDir := A_Temp "\AnyImeToysTests"
 
+    ; 文字色を指定するANSIエスケープシーケンスの番号(0:標準の色)
+    static Red := 31
+    static Green := 32
+
     ; 各クラスの静的メソッドを、1つずつテストとして実行する
-    ; BeforeEachが定義されている場合は、各テストの前に実行する
+    ; BeforeEachとAfterEachが定義されている場合は、各テストの前後に実行する
     static Run(testClasses) {
         passed := 0
         failed := 0
+        earlyExitHandler := ObjBindMethod(this, "OnEarlyExit")
+        OnExit(earlyExitHandler)
         for testClass in testClasses {
             this.Write(testClass.Prototype.__Class)
             for name in testClass.OwnProps() {
-                if (name = "__Init" || name = "BeforeEach" || !testClass.HasMethod(name)) {
+                if (name = "__Init" || name = "BeforeEach" || name = "AfterEach" || !testClass.HasMethod(name)) {
                     continue
                 }
                 try {
@@ -40,19 +50,27 @@ class TestRunner {
                     if (testClass.HasMethod("BeforeEach")) {
                         testClass.BeforeEach()
                     }
-                    testClass.%name%()
+                    try {
+                        testClass.%name%()
+                    } finally {
+                        if (testClass.HasMethod("AfterEach")) {
+                            testClass.AfterEach()
+                        }
+                    }
                     passed++
-                    this.Write("  OK  " name)
+                    this.Write("  OK  " name, this.Green)
                 } catch as e {
                     failed++
-                    this.Write("  NG  " name)
+                    this.Write("  NG  " name, this.Red)
                     this.WriteError(e)
                 }
             }
         }
+        OnExit(earlyExitHandler, 0)
         this.DeleteTempDir()
-        this.Write("成功: " passed "件 / 失敗: " failed "件")
-        ExitApp(failed = 0 && passed > 0 ? 0 : 1)
+        succeeded := failed = 0 && passed > 0
+        this.Write("成功: " passed "件 / 失敗: " failed "件", succeeded ? this.Green : this.Red)
+        ExitApp(succeeded ? 0 : 1)
     }
 
     ; 実際の設定ファイルを読み書きしないように、一時フォルダの空の状態から始める
@@ -74,6 +92,14 @@ class TestRunner {
         ExitApp(1)
     }
 
+    ; テスト対象のコードがExitAppを実行した場合に、成功として終了するのを防ぐ
+    static OnEarlyExit(_reason, exitCode) {
+        if (exitCode = 0) {
+            this.Write("テストの途中で終了しました", this.Red)
+            ExitApp(1)
+        }
+    }
+
     static WriteError(e) {
         if (e is Error) {
             SplitPath(e.File, &fileName)
@@ -83,7 +109,7 @@ class TestRunner {
         }
     }
 
-    static Write(text) {
-        FileAppend(text "`n", "*", "UTF-8")
+    static Write(text, color := 0) {
+        FileAppend(Chr(27) "[" color "m" text Chr(27) "[0m`n", "*", "UTF-8")
     }
 }

@@ -13,6 +13,16 @@ class Assert {
         }
     }
 
+    ; actionの実行で発生したエラーを返す(発生しない場合は失敗にする)
+    static Throws(action) {
+        try {
+            action()
+        } catch as e {
+            return e
+        }
+        throw Error("エラーが発生しませんでした", -1)
+    }
+
     static Describe(value) {
         return (value is Primitive ? '"' value '"' : "") "(" Type(value) ")"
     }
