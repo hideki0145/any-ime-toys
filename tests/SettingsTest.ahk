@@ -42,6 +42,17 @@ class SettingsTest {
         Assert.Equal(Settings.ReadInteger("Test", "Empty", 50), 50)
     }
 
+    static ReadSection_ファイル内の順に引用符を残して返す() {
+        IniWrite('"C:\App.exe" "C:\File.txt"', Settings.Path, "Test", "ファイルB")
+        IniWrite("C:\Folder", Settings.Path, "Test", "フォルダA")
+        entries := Settings.ReadSection("Test")
+        Assert.Equal(entries.Length, 2)
+        Assert.Equal(entries[1].Key, "ファイルB")
+        Assert.Equal(entries[1].Value, '"C:\App.exe" "C:\File.txt"')
+        Assert.Equal(entries[2].Key, "フォルダA")
+        Assert.Equal(entries[2].Value, "C:\Folder")
+    }
+
     static WriteIfMissing_フォルダが存在しない場合は作成して書き込む() {
         DirDelete(Settings.Dir)
         Settings.WriteIfMissing("Test", "Time", 50)

@@ -14,10 +14,12 @@ OnError(ObjBindMethod(TestRunner, "OnUnhandledError"))
 
 #Include %A_LineFile%\..\Assert.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
+#Include %A_LineFile%\..\MenuThemeTest.ahk
 #Include %A_LineFile%\..\SettingsTest.ahk
 #Include %A_LineFile%\..\ChatterCancelTest.ahk
+#Include %A_LineFile%\..\LauncherTest.ahk
 
-TestRunner.Run([SettingsTest, ChatterCancelTest])
+TestRunner.Run([MenuThemeTest, SettingsTest, ChatterCancelTest, LauncherTest])
 
 class TestRunner {
     static TempDir := A_Temp "\AnyImeToysTests"
