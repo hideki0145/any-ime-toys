@@ -12,6 +12,7 @@
 
 #Include %A_LineFile%\..\BuildInfo.ahk
 #Include %A_LineFile%\..\ChatterLog.ahk
+#Include %A_LineFile%\..\I18n.ahk
 #Include %A_LineFile%\..\MenuTheme.ahk
 #Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
@@ -20,9 +21,6 @@
 
 class TrayMenu {
     static AppName := "AnyImeToys"
-    static SuspendItem := "一時停止"
-    static StartupItem := "スタートアップに登録"
-    static UpdateItem := "更新を確認"
     static ReleasesUrl := "https://github.com/" BuildInfo.Repository "/releases"
 
     ; 機能のクラスの配列
@@ -51,22 +49,22 @@ class TrayMenu {
             }
         }
         tray.Add()
-        tray.Add("設定ファイルを開く", ObjBindMethod(this, "OpenSettings"))
-        tray.Add("再読み込み", (*) => Reload())
+        tray.Add(I18n.T("OpenSettings"), ObjBindMethod(this, "OpenSettings"))
+        tray.Add(I18n.T("Reload"), (*) => Reload())
         tray.Add()
-        tray.Add("チャタリングの記録を表示", (*) => ChatterLog.Show())
+        tray.Add(I18n.T("ShowChatterLog"), (*) => ChatterLog.Show())
         tray.Add()
-        tray.Add(this.SuspendItem, ObjBindMethod(this, "ToggleSuspend"))
+        tray.Add(I18n.T("Suspend"), ObjBindMethod(this, "ToggleSuspend"))
         tray.Add()
-        tray.Add(this.StartupItem, ObjBindMethod(this, "ToggleStartup"))
+        tray.Add(I18n.T("RunAtStartup"), ObjBindMethod(this, "ToggleStartup"))
         tray.Add()
-        tray.Add("バージョン情報", (*) => VersionDialog.Show(this.AppName))
+        tray.Add(I18n.T("About"), (*) => VersionDialog.Show(this.AppName))
         if (A_IsCompiled) {
-            tray.Add(this.UpdateItem, ObjBindMethod(this, "CheckForUpdate"))
+            tray.Add(I18n.T("CheckForUpdates"), ObjBindMethod(this, "CheckForUpdate"))
         }
-        tray.Add("リリースページを開く", ObjBindMethod(this, "OpenReleases"))
+        tray.Add(I18n.T("OpenReleases"), ObjBindMethod(this, "OpenReleases"))
         tray.Add()
-        tray.Add("終了", (*) => ExitApp())
+        tray.Add(I18n.T("Exit"), (*) => ExitApp())
         this.UpdateStartupCheck()
 
         ; トレイアイコンの通知(AHK_NOTIFYICON)を受け取る
@@ -94,7 +92,7 @@ class TrayMenu {
         try {
             feature.SetEnabled(!feature.Enabled)
         } catch as e {
-            MsgBox("設定の保存に失敗しました。`n" e.Message, this.AppName, "Icon!")
+            MsgBox(I18n.T("SaveSettingsFailed") "`n" e.Message, this.AppName, "Icon!")
         }
         this.UpdateFeatureCheck(feature)
     }
@@ -116,7 +114,7 @@ class TrayMenu {
             }
             Run('"' Settings.Path '"')
         } catch as e {
-            MsgBox("設定ファイルを開けませんでした。`n" e.Message, this.AppName, "Icon!")
+            MsgBox(I18n.T("OpenSettingsFailed") "`n" e.Message, this.AppName, "Icon!")
         }
     }
 
@@ -124,10 +122,10 @@ class TrayMenu {
     static ToggleSuspend(*) {
         Suspend(-1)
         if (A_IsSuspended) {
-            A_TrayMenu.Check(this.SuspendItem)
-            A_IconTip := this.IconTip "(一時停止中)"
+            A_TrayMenu.Check(I18n.T("Suspend"))
+            A_IconTip := this.IconTip I18n.T("SuspendedTip")
         } else {
-            A_TrayMenu.Uncheck(this.SuspendItem)
+            A_TrayMenu.Uncheck(I18n.T("Suspend"))
             A_IconTip := this.IconTip
         }
     }
@@ -140,35 +138,35 @@ class TrayMenu {
                 Startup.Register()
             }
         } catch as e {
-            MsgBox("スタートアップの変更に失敗しました。`n" e.Message, this.AppName, "Icon!")
+            MsgBox(I18n.T("ChangeStartupFailed") "`n" e.Message, this.AppName, "Icon!")
         }
         this.UpdateStartupCheck()
     }
 
     static CheckForUpdate(*) {
         ; 確認中 又は 更新中に、重ねて実行されるのを防ぐ
-        A_TrayMenu.Disable(this.UpdateItem)
+        A_TrayMenu.Disable(I18n.T("CheckForUpdates"))
         try {
             Updater.CheckForUpdate(this.AppName)
         } catch as e {
-            MsgBox("更新できませんでした。`n" e.Message, this.AppName, "Icon!")
+            MsgBox(I18n.T("UpdateFailed") "`n" e.Message, this.AppName, "Icon!")
         }
-        A_TrayMenu.Enable(this.UpdateItem)
+        A_TrayMenu.Enable(I18n.T("CheckForUpdates"))
     }
 
     static OpenReleases(*) {
         try {
             Run(this.ReleasesUrl)
         } catch as e {
-            MsgBox("リリースページを開けませんでした。`n" e.Message, this.AppName, "Icon!")
+            MsgBox(I18n.T("OpenReleasesFailed") "`n" e.Message, this.AppName, "Icon!")
         }
     }
 
     static UpdateStartupCheck() {
         if (Startup.IsRegistered()) {
-            A_TrayMenu.Check(this.StartupItem)
+            A_TrayMenu.Check(I18n.T("RunAtStartup"))
         } else {
-            A_TrayMenu.Uncheck(this.StartupItem)
+            A_TrayMenu.Uncheck(I18n.T("RunAtStartup"))
         }
     }
 }

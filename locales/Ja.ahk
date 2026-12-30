@@ -1,0 +1,49 @@
+﻿;------------------------------------------------------------
+; 日本語の文言
+;------------------------------------------------------------
+#Requires AutoHotkey v2.0
+
+class LocaleJa {
+    ; トレイメニュー
+    static OpenSettings := "設定ファイルを開く"
+    static Reload := "再読み込み"
+    static ShowChatterLog := "チャタリングの記録を表示"
+    static Suspend := "一時停止"
+    static RunAtStartup := "スタートアップに登録"
+    static About := "バージョン情報"
+    static CheckForUpdates := "更新を確認"
+    static OpenReleases := "リリースページを開く"
+    static Exit := "終了"
+    static SuspendedTip := "(一時停止中)"
+
+    ; チャタリングの記録
+    static ChatterLogTitle := "チャタリングの記録"
+    static ChatterLogTime := "日時"
+    static ChatterLogKey := "キー"
+    static ChatterLogInterval := "間隔(ms)"
+    static ChatterLogClear := "クリア"
+
+    ; バージョン情報
+    static CopyButton := "コピー(&C)"
+
+    ; エラーメッセージ
+    static SaveSettingsFailed := "設定の保存に失敗しました。"
+    static OpenSettingsFailed := "設定ファイルを開けませんでした。"
+    static ChangeStartupFailed := "スタートアップの変更に失敗しました。"
+    static UpdateFailed := "更新できませんでした。"
+    static OpenReleasesFailed := "リリースページを開けませんでした。"
+    static StartChatterCancelFailed := "ChatterCancelを開始できませんでした。"
+    static InvalidTargetKeys := "VimImeのTargetKeysに使用できないキーがあります。"
+    static InvalidOpenKeys := "LauncherのOpenKeysに使用できないキーがあります。"
+
+    ; 更新
+    static Updated := "{1}に更新しました。"
+    static UpToDate := "最新のバージョンを使用しています。`n`n現在のバージョン: {1}"
+    static UpdateAvailable := "新しいバージョンがあります。更新して再起動しますか?`n`n現在のバージョン: {1}`n新しいバージョン: {2}"
+    static GetLatestVersionFailed := "最新のバージョンを取得できませんでした。"
+    static ZipNotFound := "{1}が見つかりませんでした。"
+    static Sha256Mismatch := "ダウンロードしたファイルのSHA256が一致しませんでした。"
+    static ExtractZipFailed := "ZIPを展開できませんでした(終了コード: {1})。"
+    static ServerError := "サーバがエラーを返しました(HTTP {1})。"
+    static CalculateSha256Failed := "SHA256を計算できませんでした({1})。"
+}

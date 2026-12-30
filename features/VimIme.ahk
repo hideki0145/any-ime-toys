@@ -8,6 +8,7 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\Ime.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -53,7 +54,7 @@ class VimIme {
         }
         HotIf()
         if (invalidKeys != "") {
-            MsgBox("VimImeのTargetKeysに使用できないキーがあります。" invalidKeys, "AnyImeToys", "Icon!")
+            MsgBox(I18n.T("InvalidTargetKeys") invalidKeys, "AnyImeToys", "Icon!")
         }
     }
 

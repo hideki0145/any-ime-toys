@@ -12,6 +12,7 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\MenuPainter.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -74,7 +75,7 @@ class Launcher {
             }
         }
         if (invalidKeys != "") {
-            MsgBox("LauncherのOpenKeysに使用できないキーがあります。" invalidKeys, "AnyImeToys", "Icon!")
+            MsgBox(I18n.T("InvalidOpenKeys") invalidKeys, "AnyImeToys", "Icon!")
         }
     }
 

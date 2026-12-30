@@ -170,6 +170,7 @@ OpenMonitor=focus
 | `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
 | `lib/MenuTheme.ahk` | ランチャーとトレイメニューの色 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
+| `lib/I18n.ahk` | 画面の文言の取得 |
 | `lib/DialogIcon.ahk` | ダイアログのタイトルバーに表示するアプリアイコン |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
 | `lib/BuildInfo.ahk` | バージョン/コンパイル元のコミット/リポジトリの情報 |
@@ -177,6 +178,7 @@ OpenMonitor=focus
 | `lib/Updater.ahk` | 最新のReleaseの確認とexeの入れ替え |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
+| `locales/Ja.ahk` | 日本語の文言 |
 | `tests/` | 自動テスト(`RunTests.ahk` から実行) |
 
 ## Test

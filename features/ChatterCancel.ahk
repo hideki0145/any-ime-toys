@@ -8,6 +8,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\..\lib\ChatterLog.ahk
+#Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
 class ChatterCancel {
@@ -73,7 +74,7 @@ class ChatterCancel {
         this.Hook := DllCall("SetWindowsHookEx", "Int", 13, "Ptr", this.HookCallback, "Ptr", hModule, "UInt", 0, "Ptr")
         if (!this.Hook) {
             this.Enabled := false
-            MsgBox("ChatterCancelを開始できませんでした。", "AnyImeToys", "Icon!")
+            MsgBox(I18n.T("StartChatterCancelFailed"), "AnyImeToys", "Icon!")
         }
     }
 

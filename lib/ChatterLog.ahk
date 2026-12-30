@@ -6,6 +6,8 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\I18n.ahk
+
 class ChatterLog {
     ; 記録する最大件数(0:制限しない)
     static MaxCount := 0
@@ -38,12 +40,12 @@ class ChatterLog {
     }
 
     static CreateWindow() {
-        this.Window := Gui(, "チャタリングの記録")
-        this.ListView := this.Window.AddListView("w360 h300", ["日時", "キー", "間隔(ms)"])
+        this.Window := Gui(, I18n.T("ChatterLogTitle"))
+        this.ListView := this.Window.AddListView("w360 h300", [I18n.T("ChatterLogTime"), I18n.T("ChatterLogKey"), I18n.T("ChatterLogInterval")])
         this.ListView.ModifyCol(1, 150)
         this.ListView.ModifyCol(2, 100)
         this.ListView.ModifyCol(3, "80 Integer")
-        clearButton := this.Window.AddButton("w80", "クリア")
+        clearButton := this.Window.AddButton("w80", I18n.T("ChatterLogClear"))
         clearButton.OnEvent("Click", (*) => this.Clear())
         for entry in this.Entries {
             this.InsertRow(entry)

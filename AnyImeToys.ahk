@@ -31,7 +31,11 @@
 #Include lib\MenuPainter.ahk
 #Include lib\MenuTheme.ahk
 #Include lib\Settings.ahk
+#Include lib\I18n.ahk
 #Include lib\DialogIcon.ahk
+
+; 画面の文言
+#Include locales\Ja.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
