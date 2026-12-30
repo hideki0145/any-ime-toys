@@ -48,6 +48,8 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 設定は `%APPDATA%\AnyImeToys\AnyImeToys.ini` に保存します。ファイル 又は 項目が存在しない場合は既定値で動作します。
 
 ```ini
+[General]
+Theme=system
 [AltIme]
 Enabled=1
 LongPressTime=1000
@@ -68,6 +70,7 @@ OpenMonitor=focus
 
 | 項目 | 内容 | 既定値 |
 | --- | --- | --- |
+| `Theme` | Launcherのメニューとトレイメニューの色(`light` / `dark` / `system`。詳細は「メニューの色」を参照) | `system` |
 | `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1`(ChatterCancelは `0`) |
 | `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
 | `ExcludeApps` | AltImeの除外アプリのexe名(カンマ区切り。例: `mstsc.exe,vmconnect.exe`) | なし |
@@ -80,6 +83,20 @@ OpenMonitor=focus
 | `OpenMonitor` | Launcherのメニューをホットキーで開くときのモニタ(`focus` / `cursor` / `primary`。詳細は「ホットキーで開く」を参照) | `focus` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
+
+### メニューの色
+
+`[General]` セクションの `Theme` で、Launcherのメニューとトレイメニューの色を選択できます。
+
+| 値 | 内容 |
+| --- | --- |
+| `light` | ライト |
+| `dark` | ダーク |
+| `system` | Windowsテーマを使用(既定)。Windowsの設定でタスクバーがダークの場合はダーク、ライトの場合はライトで表示する |
+
+- 設定ファイル 又は Windowsの設定の変更は、次にメニューを開いたときに反映されます。「再読み込み」は不要です。
+- トレイメニューの色はWindowsの非公開の機能で切り替えるため、Windowsのバージョンによっては、ダークを選択してもライトのまま表示される場合があります。
+- 「バージョン情報」などのダイアログの色は変わりません。
 
 ### Launcher
 
@@ -151,6 +168,7 @@ OpenMonitor=focus
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/ChatterLog.ahk` | チャタリングの記録と表示 |
 | `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
+| `lib/MenuTheme.ahk` | ランチャーとトレイメニューの色 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/DialogIcon.ahk` | ダイアログのタイトルバーに表示するアプリアイコン |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
@@ -159,6 +177,17 @@ OpenMonitor=focus
 | `lib/Updater.ahk` | 最新のReleaseの確認とexeの入れ替え |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
+| `tests/` | 自動テスト(`RunTests.ahk` から実行) |
+
+## Test
+
+```PowerShell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; & "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe" ".\tests\RunTests.ahk" | Write-Output
+```
+
+- GitHub Actionsでは、コンパイルの前に実行します。
+- 設定ファイルのテストには一時フォルダを使い、実際の設定ファイルは変更しません。
+- 対象は、設定の読み書きや、キーの押下とメニューの色の判定などの処理です。実際のIMEの切り替えやメニューの見た目は、実機で確認します。
 
 ## Compile
 
@@ -180,7 +209,7 @@ mainブランチにpushすると、GitHub Actions(`.github/workflows/release.yml
 - コンパイルの直前に、対象のコミットのハッシュと日時を `lib/BuildInfo.ahk` に書き込みます(コミットはしません)。
 - Releaseには、exeとライセンス文書をまとめたZIPと、AutoHotkeyのソースコードを添付します。
 - リリースノートには、前回のタグ(最初のReleaseでは最初のコミット)から対象のコミットまでの一覧を載せます。
-- コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionを更に新しいバージョンに変更し、mainブランチにマージします。
+- テスト 又は コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionを更に新しいバージョンに変更し、mainブランチにマージします。
 - プルリクエストを作成 又は 更新した場合と、Actionsの画面から手動で実行した場合は、Releaseは作成せず、同じ内容をArtifactとして7日間保存します。
 - コンパイルに使うAutoHotkey 及び Ahk2Exeのバージョンは、ワークフローの `env` で固定しています(SHA256も照合)。
 - AutoHotkeyのバージョンを更新する場合は、 `licenses/THIRD_PARTY_NOTICES.txt` の内容とバージョンも見直します。バージョンが一致しない場合は、コンパイルを失敗させます。

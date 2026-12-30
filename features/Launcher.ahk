@@ -41,7 +41,7 @@ class Launcher {
         for section in Settings.ReadSectionNames() {
             if (InStr(section, this.MenuSection ".") = 1 && !placedSections.Has(section)) {
                 if (this.HasItem(this.RootMenu)) {
-                    this.RootMenu.Add()
+                    MenuPainter.AddSeparator(this.RootMenu)
                 }
                 this.AddSubmenu(SubStr(section, StrLen(this.MenuSection) + 2), section)
             }
@@ -100,7 +100,7 @@ class Launcher {
                 break
             }
         }
-        this.RootMenu.Show(x, y)
+        MenuPainter.Show(this.RootMenu, x, y)
     }
 
     ; メニューを表示するモニタのハンドルを返す
@@ -127,7 +127,7 @@ class Launcher {
         x := NumGet(info, 28, "Int") - 1
         y := NumGet(info, 32, "Int") - 1
         CoordMode("Menu", "Screen")
-        this.RootMenu.Show(x, y)
+        MenuPainter.Show(this.RootMenu, x, y)
     }
 
     static AddSubmenu(label, section) {
@@ -141,7 +141,7 @@ class Launcher {
     ;   entry  設定ファイルの項目(Key:表示名 / Value:パス)
     static AddEntry(targetMenu, entry) {
         if (entry.Key = "-") {
-            targetMenu.Add()
+            MenuPainter.AddSeparator(targetMenu)
         } else if (entry.Value != "") {
             target := this.ParseTarget(entry.Value)
             MenuPainter.AddItem(targetMenu, entry.Key, ObjBindMethod(this, "Open", target), this.LoadCustomIcon(target.Icon) || this.GetIcon(target.Path))

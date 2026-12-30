@@ -93,6 +93,17 @@ jobs:
           }
           "AHK2EXE=$ahkDir\Compiler\Ahk2Exe.exe" >> $env:GITHUB_ENV
 
+      # 出力をパイプで受け取り、GUIアプリのAutoHotkeyの終了を待つ
+      - name: Test
+        shell: pwsh
+        run: |
+          # テストの結果の日本語が文字化けするのを防ぐ
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          & "$env:RUNNER_TEMP\AutoHotkey\v2\AutoHotkey64.exe" tests\RunTests.ahk 2>&1 | Write-Output
+          if ($LASTEXITCODE -ne 0) {
+            throw "テストに失敗しました(終了コード: $LASTEXITCODE)"
+          }
+
       - name: Write build info
         shell: pwsh
         run: |

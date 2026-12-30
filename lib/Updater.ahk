@@ -12,11 +12,13 @@ class Updater {
     static ExeName := "AnyImeToys.exe"
     static WorkDir := A_Temp "\AnyImeToysUpdate"
 
+    static ExePath := A_ScriptFullPath
+
     ; 実行中のexeは削除できないため、入れ替え時はこの名前に変更し、次回の起動時に削除する
-    static OldExePath := A_ScriptFullPath ".old"
+    static OldExePath := this.ExePath ".old"
 
     ; 入れ替えを改名だけで終えるために、新しいexeを先に同じフォルダへ置くときの名前
-    static NewExePath := A_ScriptFullPath ".new"
+    static NewExePath := this.ExePath ".new"
 
     ; 更新後の最初の起動の場合、古いexeを削除して更新の完了を通知する
     static Start(appName) {
@@ -37,7 +39,7 @@ class Updater {
     static CheckForUpdate(appName) {
         current := BuildInfo.GetVersion()
         latest := this.GetLatestRelease()
-        if (VerCompare(latest.Version, current) <= 0) {
+        if (!this.IsNewer(latest.Version, current)) {
             MsgBox("最新のバージョンを使用しています。`n`n現在のバージョン: " current, appName, "Iconi")
             return
         }
@@ -46,6 +48,10 @@ class Updater {
         if (MsgBox(message, appName, "YesNo Iconi") = "Yes") {
             this.Update(latest)
         }
+    }
+
+    static IsNewer(version, current) {
+        return VerCompare(version, current) > 0
     }
 
     ; バージョンと、配布物(ZIP)のURL 及び SHA256を返す
@@ -96,12 +102,12 @@ class Updater {
     static ReplaceExe(extractedExePath) {
         try {
             FileMove(extractedExePath, this.NewExePath, true)
-            FileMove(A_ScriptFullPath, this.OldExePath, true)
+            FileMove(this.ExePath, this.OldExePath, true)
             try {
-                FileMove(this.NewExePath, A_ScriptFullPath)
-                Run('"' A_ScriptFullPath '"')
+                FileMove(this.NewExePath, this.ExePath)
+                this.RunExe()
             } catch as e {
-                FileMove(this.OldExePath, A_ScriptFullPath, true)
+                FileMove(this.OldExePath, this.ExePath, true)
                 throw e
             }
         } catch as e {
@@ -110,6 +116,10 @@ class Updater {
             }
             throw e
         }
+    }
+
+    static RunExe() {
+        Run('"' this.ExePath '"')
     }
 
     static DeleteWorkDir() {

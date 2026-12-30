@@ -5,14 +5,14 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
-class MenuPainter {
-    ; RGBとCOLORREFのどちらとしても使うため、赤と青が同じ値の色にする
-    static BackColor := "FDFDFD"
+#Include %A_LineFile%\..\MenuTheme.ahk
 
+class MenuPainter {
     ; COLORREF(0xBBGGRR)
-    static SelectedColor := 0xF3D7B3
-    static SelectedBorderColor := 0xD77800
-    static TextColor := 0x000000
+    ; BackはSetColorにRGBの値としても渡すため、赤と青を同じ値にする
+    static LightColors := { Back: 0xFDFDFD, Selected: 0xF3D7B3, SelectedBorder: 0xD77800, Text: 0x000000, Separator: 0xD7D7D7 }
+    static DarkColors := { Back: 0x2B2B2B, Selected: 0x794E1F, SelectedBorder: 0xD77800, Text: 0xFFFFFF, Separator: 0x555555 }
+    static Colors := this.LightColors
 
     ; 描画する項目の配列(メニューの項目には、この配列の番号を設定する)
     static Items := []
@@ -21,24 +21,43 @@ class MenuPainter {
     static IconSize := SysGet(49)
     static Font := this.CreateMenuFont()
 
+    ; 設定に応じた色でメニューを表示する
+    static Show(targetMenu, x, y) {
+        MenuTheme.Apply()
+        this.Colors := MenuTheme.IsDark() ? this.DarkColors : this.LightColors
+        targetMenu.SetColor(Format("{:06X}", this.Colors.Back))
+        targetMenu.Show(x, y)
+    }
+
     ; メニューの末尾に項目を追加する
     ;   action  選択時に呼び出す関数 又は サブメニュー
     ;   icon    アイコンのハンドル(0:なし)
     static AddItem(targetMenu, label, action, icon := 0) {
+        ; Addは同じ名前の項目を上書きするため、Insertを使う
+        targetMenu.Insert(, label, action)
+        this.SetOwnerDraw(targetMenu, { Label: label, Icon: icon, HasSubmenu: action is Menu })
+    }
+
+    ; メニューの末尾に区切り線を追加する
+    static AddSeparator(targetMenu) {
+        targetMenu.Add()
+        ; MFT_SEPARATOR(0x800)
+        this.SetOwnerDraw(targetMenu, { Label: "" }, 0x800)
+    }
+
+    ; メニューの末尾の項目を自前で描画する項目に変更する
+    static SetOwnerDraw(targetMenu, item, type := 0) {
         if (this.Items.Length = 0) {
             ; WM_DRAWITEM(0x2B) 及び WM_MEASUREITEM(0x2C)
             OnMessage(0x2B, ObjBindMethod(this, "OnDrawItem"))
             OnMessage(0x2C, ObjBindMethod(this, "OnMeasureItem"))
         }
-        targetMenu.SetColor(this.BackColor, false)
-        ; Addは同じ名前の項目を上書きするため、Insertを使う
-        targetMenu.Insert(, label, action)
-        this.Items.Push({ Label: label, Icon: icon, HasSubmenu: action is Menu })
+        this.Items.Push(item)
 
         ; MENUITEMINFO構造体
         info := Buffer(16 + 8 * A_PtrSize, 0)
         ; MIIM_FTYPE(0x100) | MIIM_DATA(0x20)、MFT_OWNERDRAW(0x100)
-        NumPut("UInt", info.Size, "UInt", 0x120, "UInt", 0x100, info)
+        NumPut("UInt", info.Size, "UInt", 0x120, "UInt", 0x100 | type, info)
         NumPut("Ptr", this.Items.Length, info, 16 + 4 * A_PtrSize)
         position := DllCall("GetMenuItemCount", "Ptr", targetMenu.Handle) - 1
         DllCall("SetMenuItemInfoW", "Ptr", targetMenu.Handle, "UInt", position, "Int", true, "Ptr", info)
@@ -51,6 +70,10 @@ class MenuPainter {
             return
         }
         item := this.Items[NumGet(lParam, 16 + A_PtrSize, "Ptr")]
+        if (item.Label = "") {
+            NumPut("UInt", 0, "UInt", this.Scale(7), lParam, 12)
+            return true
+        }
         hdc := DllCall("GetDC", "Ptr", 0, "Ptr")
         oldFont := DllCall("SelectObject", "Ptr", hdc, "Ptr", this.Font, "Ptr")
         size := Buffer(8, 0)
@@ -78,6 +101,16 @@ class MenuPainter {
         right := NumGet(rect, 8, "Int")
         bottom := NumGet(rect, 12, "Int")
 
+        if (item.Label = "") {
+            this.FillBackground(hdc, rect, false)
+            DllCall("SetDCBrushColor", "Ptr", hdc, "UInt", this.Colors.Separator)
+            ; DC_BRUSH(18)
+            DllCall("SelectObject", "Ptr", hdc, "Ptr", DllCall("GetStockObject", "Int", 18, "Ptr"), "Ptr")
+            ; PATCOPY(0xF00021)
+            DllCall("PatBlt", "Ptr", hdc, "Int", left, "Int", (top + bottom) // 2, "Int", right - left, "Int", 1, "UInt", 0xF00021)
+            return true
+        }
+
         ; ODS_SELECTED(0x1)
         isSelected := NumGet(lParam, 16, "UInt") & 0x1
         this.FillBackground(hdc, rect, isSelected)
@@ -90,7 +123,7 @@ class MenuPainter {
         oldFont := DllCall("SelectObject", "Ptr", hdc, "Ptr", this.Font, "Ptr")
         ; TRANSPARENT(1)
         DllCall("SetBkMode", "Ptr", hdc, "Int", 1)
-        DllCall("SetTextColor", "Ptr", hdc, "UInt", this.TextColor)
+        DllCall("SetTextColor", "Ptr", hdc, "UInt", this.Colors.Text)
         textRect := Buffer(16)
         NumPut("Int", left + this.GetTextLeft(), "Int", top, "Int", right - this.Scale(8), "Int", bottom, textRect)
         ; DT_VCENTER(0x4) | DT_SINGLELINE(0x20) | DT_NOPREFIX(0x800)
@@ -108,10 +141,10 @@ class MenuPainter {
     static FillBackground(hdc, rect, isSelected) {
         ; DC_BRUSH(18)
         brush := DllCall("GetStockObject", "Int", 18, "Ptr")
-        DllCall("SetDCBrushColor", "Ptr", hdc, "UInt", isSelected ? this.SelectedColor : Integer("0x" this.BackColor))
+        DllCall("SetDCBrushColor", "Ptr", hdc, "UInt", isSelected ? this.Colors.Selected : this.Colors.Back)
         DllCall("FillRect", "Ptr", hdc, "Ptr", rect, "Ptr", brush)
         if (isSelected) {
-            DllCall("SetDCBrushColor", "Ptr", hdc, "UInt", this.SelectedBorderColor)
+            DllCall("SetDCBrushColor", "Ptr", hdc, "UInt", this.Colors.SelectedBorder)
             DllCall("FrameRect", "Ptr", hdc, "Ptr", rect, "Ptr", brush)
         }
     }
