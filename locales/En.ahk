@@ -5,7 +5,7 @@
 
 class LocaleEn {
     ; トレイメニュー
-    static OpenSettings := "Open settings file"
+    static Settings := "Settings"
     static Reload := "Reload"
     static ShowChatterLog := "Show chatter log"
     static Suspend := "Suspend"
@@ -15,6 +15,17 @@ class LocaleEn {
     static OpenReleases := "Open releases page"
     static Exit := "Exit"
     static SuspendedTip := " (Suspended)"
+
+    ; 設定ウィンドウ
+    static GeneralTab := "General"
+    static LanguageLabel := "Language"
+    static ThemeLabel := "Menu color"
+    static UseWindowsSetting := "Use Windows setting"
+    static LightTheme := "Light"
+    static DarkTheme := "Dark"
+    static OpenSettingsFile := "Open settings file"
+    static OkButton := "OK"
+    static CancelButton := "Cancel"
 
     ; チャタリングの記録
     static ChatterLogTitle := "Chatter log"

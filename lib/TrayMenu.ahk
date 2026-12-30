@@ -2,7 +2,8 @@
 ; タスクトレイのアイコンとメニュー
 ;
 ; 右クリックメニューで各機能の有効/無効、一時停止、スタートアップへの登録を切り替える
-; 設定ファイルを開く 及び スクリプトを再読み込みする
+; 設定ウィンドウを開く
+; スクリプトを再読み込みする
 ; チャタリングの記録を表示する
 ; バージョン情報を表示する
 ; アプリを更新する
@@ -14,7 +15,7 @@
 #Include %A_LineFile%\..\ChatterLog.ahk
 #Include %A_LineFile%\..\I18n.ahk
 #Include %A_LineFile%\..\MenuTheme.ahk
-#Include %A_LineFile%\..\Settings.ahk
+#Include %A_LineFile%\..\SettingsWindow.ahk
 #Include %A_LineFile%\..\Startup.ahk
 #Include %A_LineFile%\..\Updater.ahk
 #Include %A_LineFile%\..\VersionDialog.ahk
@@ -22,9 +23,6 @@
 class TrayMenu {
     static AppName := "AnyImeToys"
     static ReleasesUrl := "https://github.com/" BuildInfo.Repository "/releases"
-
-    ; 機能のクラスの配列
-    static Features := []
 
     ; トレイアイコンのツールチップ(一時停止中以外)
     static IconTip := ""
@@ -38,7 +36,6 @@ class TrayMenu {
         }
         this.IconTip := this.AppName this.GetVersionText()
         A_IconTip := this.IconTip
-        this.Features := features
 
         tray := A_TrayMenu
         tray.Delete()
@@ -49,7 +46,7 @@ class TrayMenu {
             }
         }
         tray.Add()
-        tray.Add(I18n.T("OpenSettings"), ObjBindMethod(this, "OpenSettings"))
+        tray.Add(I18n.T("Settings"), (*) => SettingsWindow.Show(this.AppName, features))
         tray.Add(I18n.T("Reload"), (*) => Reload())
         tray.Add()
         tray.Add(I18n.T("ShowChatterLog"), (*) => ChatterLog.Show())
@@ -102,20 +99,6 @@ class TrayMenu {
             A_TrayMenu.Check(feature.Name)
         } else {
             A_TrayMenu.Uncheck(feature.Name)
-        }
-    }
-
-    ; 編集できるように、存在しない項目を既定値で書き込んでから開く
-    static OpenSettings(*) {
-        try {
-            I18n.WriteDefaultSettings()
-            MenuTheme.WriteDefaultSettings()
-            for feature in this.Features {
-                feature.WriteDefaultSettings()
-            }
-            Run('"' Settings.Path '"')
-        } catch as e {
-            MsgBox(I18n.T("OpenSettingsFailed") "`n" e.Message, this.AppName, "Icon!")
         }
     }
 

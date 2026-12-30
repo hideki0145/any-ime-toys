@@ -5,7 +5,7 @@
 
 class LocaleJa {
     ; トレイメニュー
-    static OpenSettings := "設定ファイルを開く"
+    static Settings := "設定"
     static Reload := "再読み込み"
     static ShowChatterLog := "チャタリングの記録を表示"
     static Suspend := "一時停止"
@@ -15,6 +15,17 @@ class LocaleJa {
     static OpenReleases := "リリースページを開く"
     static Exit := "終了"
     static SuspendedTip := "(一時停止中)"
+
+    ; 設定ウィンドウ
+    static GeneralTab := "全般"
+    static LanguageLabel := "言語"
+    static ThemeLabel := "メニューの色"
+    static UseWindowsSetting := "Windowsの設定に合わせる"
+    static LightTheme := "ライト"
+    static DarkTheme := "ダーク"
+    static OpenSettingsFile := "設定ファイルを開く"
+    static OkButton := "OK"
+    static CancelButton := "キャンセル"
 
     ; チャタリングの記録
     static ChatterLogTitle := "チャタリングの記録"
