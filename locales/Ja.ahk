@@ -45,8 +45,11 @@ class LocaleJa {
     static CursorMonitor := "マウスカーソルがあるモニタ"
     static PrimaryMonitor := "メインのモニタ"
     static LauncherMenuLabel := "メニューの項目"
-    static LauncherMenuNote := "左下の[設定ファイルを開く]から、[LauncherMenu]に登録します。"
-    static LauncherMenuHint := "編集して保存した後、[OK]で反映されます。"
+    static LauncherMenuHint := "項目の追加と内容の変更は、左下の[設定ファイルを開く]から行います。"
+    static DeleteButton := "削除"
+    static MoveUpButton := "上へ"
+    static MoveDownButton := "下へ"
+    static ConfirmDeleteSubmenu := "「{1}」と、その中の項目を全て削除しますか?"
     static OpenSettingsFile := "設定ファイルを開く"
     static OkButton := "OK"
     static CancelButton := "キャンセル"
@@ -63,6 +66,7 @@ class LocaleJa {
 
     ; エラーメッセージ
     static SaveSettingsFailed := "設定の保存に失敗しました。"
+    static LauncherMenuConflict := "設定ウィンドウを開いた後に、設定ファイルのメニューの項目が変更されています。設定ウィンドウを開き直してください。"
     static OpenSettingsFailed := "設定ファイルを開けませんでした。"
     static ChangeStartupFailed := "スタートアップの変更に失敗しました。"
     static UpdateFailed := "更新できませんでした。"

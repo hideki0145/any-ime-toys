@@ -13,6 +13,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\..\lib\I18n.ahk
+#Include %A_LineFile%\..\..\lib\LauncherMenuEditor.ahk
 #Include %A_LineFile%\..\..\lib\MenuPainter.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -70,8 +71,7 @@ class Launcher {
             ["primary", I18n.T("PrimaryMonitor")]
         ])
         window.AddHint(I18n.T("OpenMonitorHint"))
-        window.AddNote(I18n.T("LauncherMenuLabel"), I18n.T("LauncherMenuNote"))
-        window.AddHint(I18n.T("LauncherMenuHint"))
+        window.AddEditor(I18n.T("LauncherMenuLabel"), LauncherMenuEditor, I18n.T("LauncherMenuHint"))
     }
 
     static RegisterHotkeys() {

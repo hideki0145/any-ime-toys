@@ -45,8 +45,11 @@ class LocaleEn {
     static CursorMonitor := "Monitor with the mouse cursor"
     static PrimaryMonitor := "Main monitor"
     static LauncherMenuLabel := "Menu items"
-    static LauncherMenuNote := "Click [Open settings file] at the bottom left and add them to [LauncherMenu]."
-    static LauncherMenuHint := "After editing and saving the file, click [OK] to apply."
+    static LauncherMenuHint := "To add or change items, click [Open settings file] at the bottom left."
+    static DeleteButton := "Delete"
+    static MoveUpButton := "Move up"
+    static MoveDownButton := "Move down"
+    static ConfirmDeleteSubmenu := "Delete `"{1}`" and all items in it?"
     static OpenSettingsFile := "Open settings file"
     static OkButton := "OK"
     static CancelButton := "Cancel"
@@ -63,6 +66,7 @@ class LocaleEn {
 
     ; エラーメッセージ
     static SaveSettingsFailed := "Failed to save the settings."
+    static LauncherMenuConflict := "The menu items in the settings file were changed after this window was opened. Close and reopen the settings window."
     static OpenSettingsFailed := "Could not open the settings file."
     static ChangeStartupFailed := "Failed to change the startup setting."
     static UpdateFailed := "Could not update."

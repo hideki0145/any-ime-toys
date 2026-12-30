@@ -43,6 +43,8 @@
 #Include lib\BuildInfo.ahk
 #Include lib\VersionDialog.ahk
 #Include lib\Updater.ahk
+#Include lib\LauncherMenuFile.ahk
+#Include lib\LauncherMenuEditor.ahk
 #Include lib\SettingsWindow.ahk
 #Include lib\TrayMenu.ahk
 

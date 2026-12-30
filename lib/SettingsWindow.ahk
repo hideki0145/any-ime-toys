@@ -16,6 +16,9 @@ class SettingsWindow {
     ; 各項目の保存先、開いたときの値、入力された値を返す関数
     static Fields := []
 
+    ; 入力欄以外で編集する項目のクラス
+    static Editors := []
+
     ; 次に追加する項目の位置を指定するオプション
     static NextPosition := ""
 
@@ -35,6 +38,7 @@ class SettingsWindow {
 
     static CreateWindow(appName, features) {
         this.Fields := []
+        this.Editors := []
         this.FileOpened := false
         this.Window := Gui(, appName " - " I18n.T("Settings"))
         this.Window.MarginX := 14
@@ -124,10 +128,11 @@ class SettingsWindow {
         this.Fields[-1].InvalidText := invalidText
     }
 
-    ; 入力欄の代わりに説明を表示する項目を追加する
-    static AddNote(label, text) {
+    static AddEditor(label, editor, hint) {
         this.AddLabel(label)
-        this.Window.AddText("x+0 yp w260", text)
+        this.AddHint(hint)
+        editor.Create(this.Window)
+        this.Editors.Push(editor)
     }
 
     static AddLabel(text) {
@@ -200,6 +205,11 @@ class SettingsWindow {
     ; 開いたときから変更した項目を保存し、変更があったかどうかを返す
     static Save() {
         changed := false
+        for editor in this.Editors {
+            if (editor.Save()) {
+                changed := true
+            }
+        }
         for field in this.Fields {
             value := field.GetValue()
             ; 大文字小文字だけの変更も保存する

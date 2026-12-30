@@ -1,0 +1,135 @@
+﻿;------------------------------------------------------------
+; ランチャーのメニューの項目の編集
+;
+; 設定ウィンドウに項目の一覧を表示し、並べ替え 及び 削除する
+;------------------------------------------------------------
+#Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\I18n.ahk
+#Include %A_LineFile%\..\LauncherMenuFile.ahk
+
+class LauncherMenuEditor {
+    static LauncherMenu := 0
+    static Window := 0
+    static Tree := 0
+
+    ; ツリーの項目のIDと、メニューの項目 及び それを含むグループ
+    static Nodes := Map()
+
+    ; 設定ウィンドウの現在のタブに一覧を追加する
+    static Create(window) {
+        this.LauncherMenu := LauncherMenuFile.Read()
+        this.Nodes := Map()
+        this.Window := window
+        this.Tree := window.AddTreeView("xs y+4 w320 r10")
+        buttons := [
+            [I18n.T("DeleteButton"), (*) => this.Delete()],
+            [I18n.T("MoveUpButton"), (*) => this.Move(-1)],
+            [I18n.T("MoveDownButton"), (*) => this.Move(1)]
+        ]
+        for button in buttons {
+            position := A_Index = 1 ? "x+8 yp" : "xp y+6"
+            window.AddButton(position " w82", button[1]).OnEvent("Click", button[2])
+        }
+        this.Refresh()
+    }
+
+    ; 変更した場合のみ保存し、変更があったかどうかを返す
+    static Save() {
+        if (!LauncherMenuFile.IsChanged(this.LauncherMenu)) {
+            return false
+        }
+        LauncherMenuFile.Write(this.LauncherMenu)
+        return true
+    }
+
+    ; 一覧を表示し直す(サブメニューの開閉は変えない)
+    ;   selected  選択する項目
+    static Refresh(selected := "") {
+        collapsed := Map()
+        for id, node in this.Nodes {
+            if (node.Entry.Type = "submenu" && !this.Tree.Get(id, "Expanded")) {
+                collapsed[node.Entry] := true
+            }
+        }
+        this.Tree.Opt("-Redraw")
+        this.Tree.Delete()
+        this.Nodes := Map()
+        selectedId := this.AddNodes(this.LauncherMenu.Root, 0, collapsed, selected)
+        this.Tree.Opt("+Redraw")
+        if (selectedId) {
+            this.Tree.Modify(selectedId, "Select Vis")
+        }
+    }
+
+    ; 選択する項目のIDを返す(含まれない場合は0)
+    static AddNodes(group, parentId, collapsed, selected) {
+        selectedId := 0
+        for entry in group.Entries {
+            isExpanded := entry.Type = "submenu" && !collapsed.Has(entry)
+            id := this.Tree.Add(this.GetText(entry), parentId, isExpanded ? "Expand" : "")
+            this.Nodes[id] := { Entry: entry, Group: group }
+            if (entry = selected) {
+                selectedId := id
+            }
+            if (entry.Type = "submenu") {
+                selectedId := this.AddNodes(entry.Submenu, id, collapsed, selected) || selectedId
+            }
+        }
+        return selectedId
+    }
+
+    static GetText(entry) {
+        switch entry.Type {
+            case "separator": return "────────"
+            case "text": return Trim(entry.Raw)
+            default: return entry.Key
+        }
+    }
+
+    ; 選択中の項目を返す(選択していない場合は0)
+    static GetSelected() {
+        id := this.Tree.GetSelection()
+        if (!id) {
+            return 0
+        }
+        node := this.Nodes[id]
+        for entry in node.Group.Entries {
+            if (entry = node.Entry) {
+                return { Entry: entry, Entries: node.Group.Entries, Index: A_Index }
+            }
+        }
+    }
+
+    ;   offset  上へ移す場合は-1、下へ移す場合は1
+    static Move(offset) {
+        selected := this.GetSelected()
+        if (!selected) {
+            return
+        }
+        index := selected.Index + offset
+        if (index < 1 || index > selected.Entries.Length) {
+            return
+        }
+        selected.Entries.RemoveAt(selected.Index)
+        selected.Entries.InsertAt(index, selected.Entry)
+        this.Refresh(selected.Entry)
+    }
+
+    static Delete() {
+        selected := this.GetSelected()
+        if (!selected) {
+            return
+        }
+        entry := selected.Entry
+        if (entry.Type = "submenu" && entry.Submenu.Entries.Length > 0) {
+            message := I18n.T("ConfirmDeleteSubmenu", entry.Key)
+            if (MsgBox(message, this.Window.Title, "YesNo Icon? Default2 Owner" this.Window.Hwnd) != "Yes") {
+                return
+            }
+        }
+        selected.Entries.RemoveAt(selected.Index)
+        index := Min(selected.Index, selected.Entries.Length)
+        this.Refresh(index ? selected.Entries[index] : "")
+    }
+}

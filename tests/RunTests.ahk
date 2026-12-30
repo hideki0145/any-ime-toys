@@ -16,6 +16,7 @@ OnError(ObjBindMethod(TestRunner, "OnUnhandledError"))
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 #Include %A_LineFile%\..\MenuThemeTest.ahk
 #Include %A_LineFile%\..\I18nTest.ahk
+#Include %A_LineFile%\..\LauncherMenuFileTest.ahk
 #Include %A_LineFile%\..\SettingsTest.ahk
 #Include %A_LineFile%\..\SettingsWindowTest.ahk
 #Include %A_LineFile%\..\StartupTest.ahk
@@ -25,7 +26,7 @@ OnError(ObjBindMethod(TestRunner, "OnUnhandledError"))
 #Include %A_LineFile%\..\LauncherTest.ahk
 #Include %A_LineFile%\..\DefaultSettingsTest.ahk
 
-TestRunner.Run([MenuThemeTest, I18nTest, SettingsTest, SettingsWindowTest, StartupTest, UpdaterTest, AltImeTest, ChatterCancelTest, LauncherTest, DefaultSettingsTest])
+TestRunner.Run([MenuThemeTest, I18nTest, LauncherMenuFileTest, SettingsTest, SettingsWindowTest, StartupTest, UpdaterTest, AltImeTest, ChatterCancelTest, LauncherTest, DefaultSettingsTest])
 
 class TestRunner {
     static TempDir := A_Temp "\AnyImeToysTests"
