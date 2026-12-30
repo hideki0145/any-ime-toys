@@ -177,6 +177,17 @@ OpenMonitor=focus
 | `lib/Updater.ahk` | 最新のReleaseの確認とexeの入れ替え |
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
+| `tests/` | 自動テスト(`RunTests.ahk` から実行) |
+
+## Test
+
+```PowerShell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; & "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe" ".\tests\RunTests.ahk" | Write-Output
+```
+
+- GitHub Actionsでは、コンパイルの前に実行します。
+- 設定ファイルのテストには一時フォルダを使い、実際の設定ファイルは変更しません。
+- IMEの切り替えやメニューの表示などは対象にしていないため、実機で確認します。
 
 ## Compile
 
@@ -198,7 +209,7 @@ mainブランチにpushすると、GitHub Actions(`.github/workflows/release.yml
 - コンパイルの直前に、対象のコミットのハッシュと日時を `lib/BuildInfo.ahk` に書き込みます(コミットはしません)。
 - Releaseには、exeとライセンス文書をまとめたZIPと、AutoHotkeyのソースコードを添付します。
 - リリースノートには、前回のタグ(最初のReleaseでは最初のコミット)から対象のコミットまでの一覧を載せます。
-- コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionを更に新しいバージョンに変更し、mainブランチにマージします。
+- テスト 又は コンパイルに失敗した場合、タグ 及び Releaseは作成されません。スクリプトを修正した上で、SetFileVersionを更に新しいバージョンに変更し、mainブランチにマージします。
 - プルリクエストを作成 又は 更新した場合と、Actionsの画面から手動で実行した場合は、Releaseは作成せず、同じ内容をArtifactとして7日間保存します。
 - コンパイルに使うAutoHotkey 及び Ahk2Exeのバージョンは、ワークフローの `env` で固定しています(SHA256も照合)。
 - AutoHotkeyのバージョンを更新する場合は、 `licenses/THIRD_PARTY_NOTICES.txt` の内容とバージョンも見直します。バージョンが一致しない場合は、コンパイルを失敗させます。
