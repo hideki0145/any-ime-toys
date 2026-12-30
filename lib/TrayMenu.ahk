@@ -12,6 +12,7 @@
 
 #Include %A_LineFile%\..\BuildInfo.ahk
 #Include %A_LineFile%\..\ChatterLog.ahk
+#Include %A_LineFile%\..\MenuTheme.ahk
 #Include %A_LineFile%\..\Settings.ahk
 #Include %A_LineFile%\..\Startup.ahk
 #Include %A_LineFile%\..\Updater.ahk
@@ -79,10 +80,12 @@ class TrayMenu {
         return (version = "" ? "" : " " version) " (AutoHotkey " A_AhkVersion ")"
     }
 
-    ; タスクマネージャーなどでの変更を反映するため、メニューを開く前に登録状態を確認する
+    ; メニューを開く前に、色と登録状態を更新する
     static OnTrayNotify(_wParam, lParam, _msg, _hwnd) {
         ; WM_RBUTTONUP(0x205)
         if (lParam = 0x205) {
+            MenuTheme.Apply()
+            ; タスクマネージャーなどで変更されている場合がある
             this.UpdateStartupCheck()
         }
     }
@@ -107,6 +110,7 @@ class TrayMenu {
     ; 編集できるように、存在しない項目を既定値で書き込んでから開く
     static OpenSettings(*) {
         try {
+            MenuTheme.WriteDefaultSettings()
             for feature in this.Features {
                 feature.WriteDefaultSettings()
             }

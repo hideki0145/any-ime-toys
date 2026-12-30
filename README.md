@@ -48,6 +48,8 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 設定は `%APPDATA%\AnyImeToys\AnyImeToys.ini` に保存します。ファイル 又は 項目が存在しない場合は既定値で動作します。
 
 ```ini
+[General]
+Theme=system
 [AltIme]
 Enabled=1
 LongPressTime=1000
@@ -68,6 +70,7 @@ OpenMonitor=focus
 
 | 項目 | 内容 | 既定値 |
 | --- | --- | --- |
+| `Theme` | Launcherのメニューとトレイメニューの色(`light` / `dark` / `system`。詳細は「メニューの色」を参照) | `system` |
 | `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1`(ChatterCancelは `0`) |
 | `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
 | `ExcludeApps` | AltImeの除外アプリのexe名(カンマ区切り。例: `mstsc.exe,vmconnect.exe`) | なし |
@@ -80,6 +83,20 @@ OpenMonitor=focus
 | `OpenMonitor` | Launcherのメニューをホットキーで開くときのモニタ(`focus` / `cursor` / `primary`。詳細は「ホットキーで開く」を参照) | `focus` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
+
+### メニューの色
+
+`[General]` セクションの `Theme` で、Launcherのメニューとトレイメニューの色を選択できます。
+
+| 値 | 内容 |
+| --- | --- |
+| `light` | ライト |
+| `dark` | ダーク |
+| `system` | Windowsテーマを使用(既定)。Windowsの設定でタスクバーがダークの場合はダーク、ライトの場合はライトで表示する |
+
+- 設定ファイル 又は Windowsの設定の変更は、次にメニューを開いたときに反映されます。「再読み込み」は不要です。
+- トレイメニューの色はWindowsの非公開の機能で切り替えるため、Windowsのバージョンによっては、ダークを選択してもライトのまま表示される場合があります。
+- 「バージョン情報」などのダイアログの色は変わりません。
 
 ### Launcher
 
@@ -151,6 +168,7 @@ OpenMonitor=focus
 | `lib/Ime.ahk` | IMEの制御 |
 | `lib/ChatterLog.ahk` | チャタリングの記録と表示 |
 | `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
+| `lib/MenuTheme.ahk` | ランチャーとトレイメニューの色 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
 | `lib/DialogIcon.ahk` | ダイアログのタイトルバーに表示するアプリアイコン |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |

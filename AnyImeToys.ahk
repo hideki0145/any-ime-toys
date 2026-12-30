@@ -29,6 +29,7 @@
 #Include lib\Ime.ahk
 #Include lib\ChatterLog.ahk
 #Include lib\MenuPainter.ahk
+#Include lib\MenuTheme.ahk
 #Include lib\Settings.ahk
 #Include lib\DialogIcon.ahk
 
