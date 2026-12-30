@@ -36,6 +36,7 @@
 
 ; 画面の文言
 #Include locales\Ja.ahk
+#Include locales\En.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
@@ -49,6 +50,9 @@
 #Include features\VimIme.ahk
 #Include features\ChatterCancel.ahk
 #Include features\Launcher.ahk
+
+; 以降に表示する文言の言語を決める
+I18n.Start()
 
 ; MsgBoxにもアプリアイコンを表示する
 DialogIcon.Start()

@@ -108,6 +108,7 @@ class TrayMenu {
     ; 編集できるように、存在しない項目を既定値で書き込んでから開く
     static OpenSettings(*) {
         try {
+            I18n.WriteDefaultSettings()
             MenuTheme.WriteDefaultSettings()
             for feature in this.Features {
                 feature.WriteDefaultSettings()

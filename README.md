@@ -49,6 +49,7 @@ AnyImeToys(/ˈeni ˈaɪmi tɔɪz/、エニィ アイミィ トイズ)の「Ime�
 
 ```ini
 [General]
+Language=system
 Theme=system
 [AltIme]
 Enabled=1
@@ -70,6 +71,7 @@ OpenMonitor=focus
 
 | 項目 | 内容 | 既定値 |
 | --- | --- | --- |
+| `Language` | 画面の言語(`ja` / `en` / `system`。詳細は「画面の言語」を参照) | `system` |
 | `Theme` | Launcherのメニューとトレイメニューの色(`light` / `dark` / `system`。詳細は「メニューの色」を参照) | `system` |
 | `Enabled` | 機能の有効(1) 又は 無効(0)。トレイメニューで切り替えると保存し、次回起動時に復元する | `1`(ChatterCancelは `0`) |
 | `LongPressTime` | AltImeでAltをこの時間(ミリ秒)を超えて押下してから離した場合は切り替えない。0で長押しを判定しない | `1000` |
@@ -83,6 +85,19 @@ OpenMonitor=focus
 | `OpenMonitor` | Launcherのメニューをホットキーで開くときのモニタ(`focus` / `cursor` / `primary`。詳細は「ホットキーで開く」を参照) | `focus` |
 
 - 設定ファイルを編集した場合は、トレイメニューの「再読み込み」で反映されます。
+
+### 画面の言語
+
+`[General]` セクションの `Language` で、メニューやメッセージなどの言語を選択できます。
+
+| 値 | 内容 |
+| --- | --- |
+| `ja` | 日本語 |
+| `en` | 英語 |
+| `system` | Windowsの表示言語を使用(既定)。日本語の場合は日本語、それ以外の場合は英語で表示する |
+
+- 設定ファイルの変更は、トレイメニューの「再読み込み」で反映されます。
+- メッセージのボタンやエラーの詳細など、Windows 又は AutoHotkeyが用意する文言の言語は変わりません。
 
 ### メニューの色
 
@@ -170,7 +185,7 @@ OpenMonitor=focus
 | `lib/MenuPainter.ahk` | ランチャーのメニューの描画 |
 | `lib/MenuTheme.ahk` | ランチャーとトレイメニューの色 |
 | `lib/Settings.ahk` | 設定ファイルの読み書き |
-| `lib/I18n.ahk` | 画面の文言の取得 |
+| `lib/I18n.ahk` | 画面の言語の判定と文言の取得 |
 | `lib/DialogIcon.ahk` | ダイアログのタイトルバーに表示するアプリアイコン |
 | `lib/Startup.ahk` | スタートアップ登録(HKCUのRunキー) |
 | `lib/BuildInfo.ahk` | バージョン/コンパイル元のコミット/リポジトリの情報 |
@@ -179,6 +194,7 @@ OpenMonitor=focus
 | `lib/TrayMenu.ahk` | タスクトレイのアイコンとメニュー(機能の切り替え/一時停止/スタートアップ登録) |
 | `licenses/` | exeに同梱するライセンス文書 |
 | `locales/Ja.ahk` | 日本語の文言 |
+| `locales/En.ahk` | 英語の文言 |
 | `tests/` | 自動テスト(`RunTests.ahk` から実行) |
 
 ## Test

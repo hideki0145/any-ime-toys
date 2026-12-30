@@ -1,0 +1,49 @@
+﻿;------------------------------------------------------------
+; 英語の文言
+;------------------------------------------------------------
+#Requires AutoHotkey v2.0
+
+class LocaleEn {
+    ; トレイメニュー
+    static OpenSettings := "Open settings file"
+    static Reload := "Reload"
+    static ShowChatterLog := "Show chatter log"
+    static Suspend := "Suspend"
+    static RunAtStartup := "Run at startup"
+    static About := "About"
+    static CheckForUpdates := "Check for updates"
+    static OpenReleases := "Open releases page"
+    static Exit := "Exit"
+    static SuspendedTip := " (Suspended)"
+
+    ; チャタリングの記録
+    static ChatterLogTitle := "Chatter log"
+    static ChatterLogTime := "Time"
+    static ChatterLogKey := "Key"
+    static ChatterLogInterval := "Interval (ms)"
+    static ChatterLogClear := "Clear"
+
+    ; バージョン情報
+    static CopyButton := "&Copy"
+
+    ; エラーメッセージ
+    static SaveSettingsFailed := "Failed to save the settings."
+    static OpenSettingsFailed := "Could not open the settings file."
+    static ChangeStartupFailed := "Failed to change the startup setting."
+    static UpdateFailed := "Could not update."
+    static OpenReleasesFailed := "Could not open the releases page."
+    static StartChatterCancelFailed := "Could not start ChatterCancel."
+    static InvalidTargetKeys := "TargetKeys of VimIme contains invalid keys."
+    static InvalidOpenKeys := "OpenKeys of Launcher contains invalid keys."
+
+    ; 更新
+    static Updated := "Updated to {1}."
+    static UpToDate := "You are using the latest version.`n`nCurrent version: {1}"
+    static UpdateAvailable := "A new version is available. Update and restart?`n`nCurrent version: {1}`nNew version: {2}"
+    static GetLatestVersionFailed := "Could not get the latest version."
+    static ZipNotFound := "{1} was not found."
+    static Sha256Mismatch := "The SHA256 of the downloaded file does not match."
+    static ExtractZipFailed := "Could not extract the ZIP file (exit code: {1})."
+    static ServerError := "The server returned an error (HTTP {1})."
+    static CalculateSha256Failed := "Could not calculate the SHA256 ({1})."
+}
