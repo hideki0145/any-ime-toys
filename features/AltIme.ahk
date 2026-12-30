@@ -10,6 +10,7 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\Ime.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -85,6 +86,13 @@ class AltIme {
         Settings.WriteIfMissing(this.Name, "Enabled", "1")
         Settings.WriteIfMissing(this.Name, "LongPressTime", this.DefaultLongPressTime)
         Settings.WriteIfMissing(this.Name, "ExcludeApps", this.DefaultExcludeApps)
+    }
+
+    ; 設定ウィンドウに項目を追加する
+    static AddSettings(window) {
+        window.AddCheck(I18n.T("EnableFeature", this.Name), this.Name, "Enabled", true)
+        window.AddInteger(I18n.T("LongPressTimeLabel"), this.Name, "LongPressTime", this.DefaultLongPressTime, I18n.T("LongPressTimeHint"))
+        window.AddString(I18n.T("ExcludeAppsLabel"), this.Name, "ExcludeApps", this.DefaultExcludeApps, I18n.T("ExcludeAppsHint"))
     }
 
     ; 除外アプリがない場合はウィンドウグループが作成されないため、判定しない

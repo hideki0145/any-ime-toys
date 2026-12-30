@@ -71,6 +71,13 @@ class VimIme {
         Settings.WriteIfMissing(this.Name, "TargetKeys", this.DefaultTargetKeys)
     }
 
+    ; 設定ウィンドウに項目を追加する
+    static AddSettings(window) {
+        window.AddCheck(I18n.T("EnableFeature", this.Name), this.Name, "Enabled", true)
+        window.AddString(I18n.T("TargetAppsLabel"), this.Name, "TargetApps", this.DefaultTargetApps, I18n.T("TargetAppsHint"))
+        window.AddKeys(I18n.T("TargetKeysLabel"), this.Name, "TargetKeys", this.DefaultTargetKeys, I18n.T("TargetKeysHint"), I18n.T("InvalidTargetKeys"))
+    }
+
     ; 対象アプリがない場合はウィンドウグループが作成されないため、判定しない
     static IsTargetActive() {
         return this.HasTarget && WinActive("ahk_group " this.TargetGroup)

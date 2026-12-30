@@ -16,8 +16,14 @@ class SettingsWindow {
     ; 各項目の保存先、開いたときの値、入力された値を返す関数
     static Fields := []
 
+    ; 次に追加する項目の位置を指定するオプション
+    static NextPosition := ""
+
     ; ウィンドウを開いた後に、設定ファイルを開いたかどうか
     static FileOpened := false
+
+    ; キーを確認するための、常に無効なホットキーの条件
+    static NeverActive := (*) => false
 
     ;   features  機能のクラスの配列
     static Show(appName, features) {
@@ -37,7 +43,16 @@ class SettingsWindow {
         this.Window.OnEvent("Escape", (*) => this.Close())
 
         tabs := this.Window.AddTab3("w450", [I18n.T("GeneralTab")])
+        this.NextPosition := "Section"
         this.AddGeneralTab()
+        for feature in features {
+            if (feature.HasMethod("AddSettings")) {
+                tabs.Add([feature.Name])
+                tabs.UseTab(feature.Name)
+                this.NextPosition := "Section"
+                feature.AddSettings(this)
+            }
+        }
         tabs.UseTab()
 
         openFileButton := this.Window.AddButton("xm", I18n.T("OpenSettingsFile"))
@@ -52,12 +67,12 @@ class SettingsWindow {
     }
 
     static AddGeneralTab() {
-        this.AddChoice("Section", I18n.T("LanguageLabel"), I18n.Section, "Language", I18n.DefaultLanguage, [
+        this.AddChoice(I18n.T("LanguageLabel"), I18n.Section, "Language", I18n.DefaultLanguage, [
             ["system", I18n.T("UseWindowsSetting")],
             ["ja", "日本語"],
             ["en", "English"]
         ])
-        this.AddChoice("xs", I18n.T("ThemeLabel"), MenuTheme.Section, "Theme", MenuTheme.DefaultTheme, [
+        this.AddChoice(I18n.T("ThemeLabel"), MenuTheme.Section, "Theme", MenuTheme.DefaultTheme, [
             ["system", I18n.T("UseWindowsSetting")],
             ["light", I18n.T("LightTheme")],
             ["dark", I18n.T("DarkTheme")]
@@ -65,9 +80,8 @@ class SettingsWindow {
     }
 
     ; 選択肢から1つを選ぶ項目を追加する
-    ;   position  見出しの位置を指定するオプション
-    ;   choices   [設定ファイルの値, 表示名]の配列
-    static AddChoice(position, label, section, key, default, choices) {
+    ;   choices  [設定ファイルの値, 表示名]の配列
+    static AddChoice(label, section, key, default, choices) {
         current := Settings.ReadString(section, key, default)
         texts := []
         selected := 0
@@ -78,16 +92,59 @@ class SettingsWindow {
                 selected := A_Index
             }
         }
-        this.Window.AddText(position " w150", label)
+        this.AddLabel(label)
         control := this.Window.AddDropDownList("x+0 yp-4 w260 Choose" selected, texts)
         this.AddField(section, key, (*) => choices[control.Value][1])
     }
 
+    ; 有効(1) 又は 無効(0)を切り替える項目を追加する
+    static AddCheck(label, section, key, default) {
+        checked := Settings.ReadBool(section, key, default)
+        control := this.Window.AddCheckBox(this.NextPosition " w410 Checked" checked, label)
+        this.NextPosition := "xs"
+        this.AddField(section, key, (*) => String(control.Value))
+    }
+
+    static AddInteger(label, section, key, default, hint) {
+        this.AddLabel(label)
+        control := this.Window.AddEdit("x+0 yp-4 w80 Number", Settings.ReadInteger(section, key, default))
+        this.AddHint(hint)
+        this.AddField(section, key, (*) => control.Value)
+    }
+
+    static AddString(label, section, key, default, hint) {
+        this.AddLabel(label)
+        control := this.Window.AddEdit("x+0 yp-4 w260 r1", Settings.ReadString(section, key, default))
+        this.AddHint(hint)
+        this.AddField(section, key, (*) => control.Value)
+    }
+
+    ; ホットキーをカンマ区切りで指定する項目を追加する
+    ;   invalidText  使用できないキーがある場合に表示する文言
+    static AddKeys(label, section, key, default, hint, invalidText) {
+        this.AddString(label, section, key, default, hint)
+        this.Fields[-1].InvalidText := invalidText
+    }
+
+    static AddLabel(text) {
+        this.Window.AddText(this.NextPosition " w150", text)
+        this.NextPosition := "xs"
+    }
+
+    static AddHint(text) {
+        this.Window.AddText("xs y+4 w410 c606060", text)
+    }
+
     static AddField(section, key, getValue) {
-        this.Fields.Push({ Section: section, Key: key, Initial: getValue(), GetValue: getValue })
+        this.Fields.Push({ Section: section, Key: key, Initial: getValue(), GetValue: getValue, InvalidText: "" })
     }
 
     static Apply(appName) {
+        invalidMessage := this.GetInvalidMessage()
+        if (invalidMessage != "") {
+            MsgBox(invalidMessage, appName, "Icon! Owner" this.Window.Hwnd)
+            return
+        }
         try {
             changed := this.Save()
         } catch as e {
@@ -99,6 +156,41 @@ class SettingsWindow {
         if (changed || this.FileOpened) {
             Reload()
         }
+    }
+
+    ; 変更した項目に使用できないキーがある場合は、そのメッセージを返す
+    static GetInvalidMessage() {
+        message := ""
+        for field in this.Fields {
+            value := field.GetValue()
+            if (field.InvalidText = "" || value == field.Initial) {
+                continue
+            }
+            invalidKeys := this.FindInvalidKeys(value)
+            if (invalidKeys != "") {
+                message .= (message = "" ? "" : "`n`n") field.InvalidText invalidKeys
+            }
+        }
+        return message
+    }
+
+    ; カンマ区切りのキーのうち、使用できないものを改行で始まる一覧で返す
+    static FindInvalidKeys(keys) {
+        invalidKeys := ""
+        ; 登録済みのホットキーに影響しないように、別の条件で登録して確認する
+        HotIf(this.NeverActive)
+        for key in StrSplit(keys, ",", " `t") {
+            if (key = "") {
+                continue
+            }
+            try {
+                Hotkey(key, (*) => 0, "Off")
+            } catch {
+                invalidKeys .= "`n" key
+            }
+        }
+        HotIf()
+        return invalidKeys
     }
 
     ; 開いたときから変更した項目を保存し、変更があったかどうかを返す
