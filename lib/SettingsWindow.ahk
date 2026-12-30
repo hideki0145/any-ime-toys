@@ -46,12 +46,10 @@ class SettingsWindow {
         this.NextPosition := "Section"
         this.AddGeneralTab()
         for feature in features {
-            if (feature.HasMethod("AddSettings")) {
-                tabs.Add([feature.Name])
-                tabs.UseTab(feature.Name)
-                this.NextPosition := "Section"
-                feature.AddSettings(this)
-            }
+            tabs.Add([feature.Name])
+            tabs.UseTab(feature.Name)
+            this.NextPosition := "Section"
+            feature.AddSettings(this)
         }
         tabs.UseTab()
 
@@ -124,6 +122,12 @@ class SettingsWindow {
     static AddKeys(label, section, key, default, hint, invalidText) {
         this.AddString(label, section, key, default, hint)
         this.Fields[-1].InvalidText := invalidText
+    }
+
+    ; 入力欄の代わりに説明を表示する項目を追加する
+    static AddNote(label, text) {
+        this.AddLabel(label)
+        this.Window.AddText("x+0 yp w260", text)
     }
 
     static AddLabel(text) {

@@ -61,6 +61,19 @@ class Launcher {
         Settings.WriteIfMissing(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
     }
 
+    ; 設定ウィンドウに項目を追加する
+    static AddSettings(window) {
+        window.AddKeys(I18n.T("OpenKeysLabel"), this.Name, "OpenKeys", this.DefaultOpenKeys, I18n.T("OpenKeysHint"), I18n.T("InvalidOpenKeys"))
+        window.AddChoice(I18n.T("OpenMonitorLabel"), this.Name, "OpenMonitor", this.DefaultOpenMonitor, [
+            ["focus", I18n.T("FocusMonitor")],
+            ["cursor", I18n.T("CursorMonitor")],
+            ["primary", I18n.T("PrimaryMonitor")]
+        ])
+        window.AddHint(I18n.T("OpenMonitorHint"))
+        window.AddNote(I18n.T("LauncherMenuLabel"), I18n.T("LauncherMenuNote"))
+        window.AddHint(I18n.T("LauncherMenuHint"))
+    }
+
     static RegisterHotkeys() {
         openMonitor := Settings.ReadString(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
         invalidKeys := ""

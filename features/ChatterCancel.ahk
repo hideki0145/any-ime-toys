@@ -58,6 +58,14 @@ class ChatterCancel {
         Settings.WriteIfMissing(this.Name, "LogMax", this.DefaultLogMax)
     }
 
+    ; 設定ウィンドウに項目を追加する
+    static AddSettings(window) {
+        window.AddCheck(I18n.T("EnableFeature", this.Name), this.Name, "Enabled", false)
+        window.AddInteger(I18n.T("DownUpDownTimeLabel"), this.Name, "DownUpDownTime", this.DefaultDownUpDownTime, I18n.T("DownUpDownTimeHint"))
+        window.AddCheck(I18n.T("LogChatterLabel"), this.Name, "LogChatter", true)
+        window.AddInteger(I18n.T("LogMaxLabel"), this.Name, "LogMax", this.DefaultLogMax, I18n.T("LogMaxHint"))
+    }
+
     ; 有効な場合のみキーボードフックを登録する
     static UpdateHook() {
         if (this.Hook) {
