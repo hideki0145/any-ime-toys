@@ -86,6 +86,28 @@ class LauncherMenuFileTest {
         LauncherMenuFile.Write(launcherMenu)
         Assert.Equal(FileRead(Settings.Path ".bak", "UTF-16"), "[LauncherMenu]`r`nA=C:\A`r`n")
     }
+
+    static Write_追加した項目とサブメニューを書き込む() {
+        SettingsFile.Write("[LauncherMenu]`nB=[LauncherMenu.B]`n[LauncherMenu.B]`nC=C:\C")
+        launcherMenu := LauncherMenuFile.Read()
+        ; 同じ表示名のサブメニューは、別のセクションにする
+        submenu := LauncherMenuFile.CreateSubmenu(launcherMenu, "B")
+        submenu.Submenu.Entries.Push(LauncherMenuFile.CreateItem("D", "C:\D"))
+        launcherMenu.Root.Entries.Push(LauncherMenuFile.CreateSeparator(), submenu)
+        LauncherMenuFile.Write(launcherMenu)
+        SettingsFile.AssertEqual("[LauncherMenu]`nB=[LauncherMenu.B]`n-=`nB=[LauncherMenu.B_2]`n[LauncherMenu.B]`nC=C:\C`n[LauncherMenu.B_2]`nD=C:\D")
+    }
+
+    static JoinTarget_SplitTargetで分割する前の形式に戻す() {
+        for value in ["C:\Path To\File.txt", '"C:\App.exe" "a | b"', "C:\Folder | C:\Icon.ico", '"C:\App.exe" "C:\File.txt" | C:\Icon.ico'] {
+            Assert.Equal(LauncherMenuFile.JoinTarget(LauncherMenuFile.SplitTarget(value)), value)
+        }
+    }
+
+    static JoinTarget_元に戻せない文字を含む場合は空文字を返す() {
+        Assert.Equal(LauncherMenuFile.JoinTarget({ Path: "C:\App.exe", Arguments: "a | b", Icon: "" }), "")
+        Assert.Equal(LauncherMenuFile.JoinTarget({ Path: "[LauncherMenu.A]", Arguments: "", Icon: "" }), "")
+    }
 }
 
 class SettingsFile {

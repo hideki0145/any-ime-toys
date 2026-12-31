@@ -14,6 +14,7 @@
 
 #Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\LauncherMenuEditor.ahk
+#Include %A_LineFile%\..\..\lib\LauncherMenuFile.ahk
 #Include %A_LineFile%\..\..\lib\MenuPainter.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -166,19 +167,9 @@ class Launcher {
         return DllCall("GetMenuItemCount", "Ptr", targetMenu.Handle) > 0
     }
 
-    ; パス/引数/アイコンのパスに分割する
+    ; 環境変数を展開し、パス/引数/アイコンのパスに分割する
     static ParseTarget(value) {
-        value := this.ExpandEnvironment(value)
-        icon := ""
-        ; 引数の引用符の中にある | は区切りとして扱わない
-        if (RegExMatch(value, '^(.+?)\s*\|\s*("[^"|]+"|[^"|]+)$', &match)) {
-            value := match[1]
-            icon := Trim(match[2], '"')
-        }
-        if (RegExMatch(value, '^"([^"]+)"\s*(.*)$', &match)) {
-            return { Path: match[1], Arguments: match[2], Icon: icon }
-        }
-        return { Path: value, Arguments: "", Icon: icon }
+        return LauncherMenuFile.SplitTarget(this.ExpandEnvironment(value))
     }
 
     static ExpandEnvironment(text) {

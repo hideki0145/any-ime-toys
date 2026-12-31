@@ -33,20 +33,21 @@ class LauncherMenuFile {
         placed := Map()
         placed.CaseSense := "Off"
         for entry in root.Entries {
-            if (entry.Type = "item" && RegExMatch(entry.Value, "i)^\[(" this.Section "\..+)\]$", &match)) {
-                if (!groups.Has(match[1])) {
-                    groups[match[1]] := this.CreateGroup(match[1])
+            name := entry.Type = "item" ? this.GetSubmenuName(entry.Value) : ""
+            if (name != "") {
+                if (!groups.Has(name)) {
+                    groups[name] := this.CreateGroup(name)
                 }
                 entry.Type := "submenu"
-                entry.Submenu := groups[match[1]]
-                placed[match[1]] := true
+                entry.Submenu := groups[name]
+                placed[name] := true
             }
         }
         ; 位置を指定していないサブメニューも並べ替えられるように、メニューの表示と同じ位置に加える
         for name in order {
             if (name != this.Section && !placed.Has(name)) {
                 if (this.HasVisibleEntry(root)) {
-                    root.Entries.Push(this.CreateEntry("separator", "-=", "-", ""))
+                    root.Entries.Push(this.CreateSeparator())
                 }
                 label := RegExReplace(SubStr(name, StrLen(this.Section) + 2), "=|^[;\[]|^-$", "_")
                 entry := this.CreateEntry("submenu", label "=[" name "]", label, "[" name "]")
@@ -141,6 +142,77 @@ class LauncherMenuFile {
         }
         group.Trailing := blankLines
         return group
+    }
+
+    ; パス/引数/アイコンのパスに分割する
+    static SplitTarget(value) {
+        icon := ""
+        ; 引数の引用符の中にある | は区切りとして扱わない
+        if (RegExMatch(value, '^(.+?)\s*\|\s*("[^"|]+"|[^"|]+)$', &match)) {
+            value := match[1]
+            icon := Trim(match[2], '"')
+        }
+        if (RegExMatch(value, '^"([^"]+)"\s*(.*)$', &match)) {
+            return { Path: match[1], Arguments: match[2], Icon: icon }
+        }
+        return { Path: value, Arguments: "", Icon: icon }
+    }
+
+    ; SplitTargetで分割する前の形式に戻す(使用できない文字を含む場合は空文字を返す)
+    static JoinTarget(target) {
+        value := target.Arguments = "" ? target.Path : '"' target.Path '" ' target.Arguments
+        if (target.Icon != "") {
+            value .= " | " target.Icon
+        }
+        isValid := this.IsSameTarget(this.SplitTarget(value), target) && this.GetSubmenuName(value) = ""
+        return isValid ? value : ""
+    }
+
+    static IsSameTarget(a, b) {
+        return a.Path == b.Path && a.Arguments == b.Arguments && a.Icon == b.Icon
+    }
+
+    static IsValidLabel(label) {
+        return label != "" && label != "-" && !(label ~= "=|^[;\[]")
+    }
+
+    ; サブメニューのセクション名を返す(サブメニューではない場合は空文字)
+    static GetSubmenuName(value) {
+        return RegExMatch(value, "i)^\[(" this.Section "\..+)\]$", &match) ? match[1] : ""
+    }
+
+    static CreateItem(label, value) {
+        return this.CreateEntry("item", label "=" value, label, value)
+    }
+
+    static CreateSeparator() {
+        return this.CreateEntry("separator", "-=", "-")
+    }
+
+    ; 空のサブメニューを、他のサブメニューと重複しないセクション名で作成する
+    static CreateSubmenu(launcherMenu, label) {
+        names := Map()
+        names.CaseSense := "Off"
+        for group in this.GetGroups(launcherMenu) {
+            names[group.Name] := true
+        }
+        baseName := this.Section "." StrReplace(label, "]", "_")
+        name := baseName
+        while (names.Has(name)) {
+            name := baseName "_" (A_Index + 1)
+        }
+        entry := this.CreateEntry("submenu", label "=[" name "]", label, "[" name "]")
+        entry.Submenu := this.CreateGroup(name)
+        return entry
+    }
+
+    ; 項目の表示名と値を変更する(同じ場合は元の行を変えない)
+    static Change(entry, label, value) {
+        if (entry.Key !== label || entry.Value !== value) {
+            entry.Key := label
+            entry.Value := value
+            entry.Raw := label "=" value
+        }
     }
 
     static HasVisibleEntry(group) {
