@@ -54,7 +54,12 @@ class Settings {
 
     ; フォルダが存在しない場合は作成する
     static WriteBool(section, key, value) {
+        this.WriteString(section, key, value ? "1" : "0")
+    }
+
+    ; フォルダが存在しない場合は作成する
+    static WriteString(section, key, value) {
         DirCreate(this.Dir)
-        IniWrite(value ? "1" : "0", this.Path, section, key)
+        IniWrite(value, this.Path, section, key)
     }
 }

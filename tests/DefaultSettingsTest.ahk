@@ -8,6 +8,7 @@
 #Include %A_LineFile%\..\..\features\ChatterCancel.ahk
 #Include %A_LineFile%\..\..\features\Launcher.ahk
 #Include %A_LineFile%\..\..\features\VimIme.ahk
+#Include %A_LineFile%\..\..\lib\I18n.ahk
 #Include %A_LineFile%\..\..\lib\MenuTheme.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -18,7 +19,7 @@ class DefaultSettingsTest {
         DirCreate(Settings.Dir)
         examplePath := Settings.Dir "\README.ini"
         FileAppend(example[1], examplePath, "UTF-16")
-        for target in [MenuTheme, AltIme, VimIme, ChatterCancel, Launcher] {
+        for target in [I18n, MenuTheme, AltIme, VimIme, ChatterCancel, Launcher] {
             target.WriteDefaultSettings()
         }
         for section in ["General", "AltIme", "VimIme", "ChatterCancel", "Launcher"] {

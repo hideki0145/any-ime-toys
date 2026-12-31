@@ -16,7 +16,7 @@
 ; 206は、AutoHotkeyが一時停止中のトレイアイコンに使うリソースID
 ;@Ahk2Exe-AddResource %A_ScriptDir%\images\AnyImeToysSuspended.ico, 206
 ; 製品バージョンはコンパイルに使ったAutoHotkeyのバージョンのまま残す
-;@Ahk2Exe-SetFileVersion 1.3.0
+;@Ahk2Exe-SetFileVersion 1.4.0
 ;@Ahk2Exe-SetName AnyImeToys
 ;@Ahk2Exe-SetDescription AnyImeToys
 ;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026 Hideki Miyamoto
@@ -31,13 +31,22 @@
 #Include lib\MenuPainter.ahk
 #Include lib\MenuTheme.ahk
 #Include lib\Settings.ahk
+#Include lib\I18n.ahk
 #Include lib\DialogIcon.ahk
+
+; 画面の文言
+#Include locales\Ja.ahk
+#Include locales\En.ahk
 
 ; タスクトレイ
 #Include lib\Startup.ahk
 #Include lib\BuildInfo.ahk
 #Include lib\VersionDialog.ahk
 #Include lib\Updater.ahk
+#Include lib\LauncherMenuFile.ahk
+#Include lib\LauncherMenuDialog.ahk
+#Include lib\LauncherMenuEditor.ahk
+#Include lib\SettingsWindow.ahk
 #Include lib\TrayMenu.ahk
 
 ; 機能
@@ -45,6 +54,9 @@
 #Include features\VimIme.ahk
 #Include features\ChatterCancel.ahk
 #Include features\Launcher.ahk
+
+; 以降に表示する文言の言語を決める
+I18n.Start()
 
 ; MsgBoxにもアプリアイコンを表示する
 DialogIcon.Start()

@@ -7,6 +7,7 @@
 
 #Include %A_LineFile%\..\BuildInfo.ahk
 #Include %A_LineFile%\..\DialogIcon.ahk
+#Include %A_LineFile%\..\I18n.ahk
 
 class VersionDialog {
     static CopyButtonId := 100
@@ -39,7 +40,7 @@ class VersionDialog {
 
     ; 押下されたボタンのIDを返す
     static ShowTaskDialog(title, text) {
-        copyLabel := "コピー(&C)"
+        copyLabel := I18n.T("CopyButton")
 
         ; TASKDIALOG_BUTTON 及び TASKDIALOGCONFIGは、パディングなしで詰めて配置する
         button := Buffer(4 + A_PtrSize)

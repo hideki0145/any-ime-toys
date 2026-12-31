@@ -12,6 +12,9 @@
 ;------------------------------------------------------------
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\lib\I18n.ahk
+#Include %A_LineFile%\..\..\lib\LauncherMenuEditor.ahk
+#Include %A_LineFile%\..\..\lib\LauncherMenuFile.ahk
 #Include %A_LineFile%\..\..\lib\MenuPainter.ahk
 #Include %A_LineFile%\..\..\lib\Settings.ahk
 
@@ -60,6 +63,18 @@ class Launcher {
         Settings.WriteIfMissing(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
     }
 
+    ; 設定ウィンドウに項目を追加する
+    static AddSettings(window) {
+        window.AddKeys(I18n.T("OpenKeysLabel"), this.Name, "OpenKeys", this.DefaultOpenKeys, I18n.T("OpenKeysHint"), I18n.T("InvalidOpenKeys"))
+        window.AddChoice(I18n.T("OpenMonitorLabel"), this.Name, "OpenMonitor", this.DefaultOpenMonitor, [
+            ["focus", I18n.T("FocusMonitor")],
+            ["cursor", I18n.T("CursorMonitor")],
+            ["primary", I18n.T("PrimaryMonitor")]
+        ])
+        window.AddHint(I18n.T("OpenMonitorHint"))
+        window.AddEditor(I18n.T("LauncherMenuLabel"), LauncherMenuEditor, I18n.T("LauncherMenuHint"))
+    }
+
     static RegisterHotkeys() {
         openMonitor := Settings.ReadString(this.Name, "OpenMonitor", this.DefaultOpenMonitor)
         invalidKeys := ""
@@ -74,7 +89,7 @@ class Launcher {
             }
         }
         if (invalidKeys != "") {
-            MsgBox("LauncherのOpenKeysに使用できないキーがあります。" invalidKeys, "AnyImeToys", "Icon!")
+            MsgBox(I18n.T("InvalidOpenKeys") invalidKeys, "AnyImeToys", "Icon!")
         }
     }
 
@@ -152,19 +167,9 @@ class Launcher {
         return DllCall("GetMenuItemCount", "Ptr", targetMenu.Handle) > 0
     }
 
-    ; パス/引数/アイコンのパスに分割する
+    ; 環境変数を展開し、パス/引数/アイコンのパスに分割する
     static ParseTarget(value) {
-        value := this.ExpandEnvironment(value)
-        icon := ""
-        ; 引数の引用符の中にある | は区切りとして扱わない
-        if (RegExMatch(value, '^(.+?)\s*\|\s*("[^"|]+"|[^"|]+)$', &match)) {
-            value := match[1]
-            icon := Trim(match[2], '"')
-        }
-        if (RegExMatch(value, '^"([^"]+)"\s*(.*)$', &match)) {
-            return { Path: match[1], Arguments: match[2], Icon: icon }
-        }
-        return { Path: value, Arguments: "", Icon: icon }
+        return LauncherMenuFile.SplitTarget(this.ExpandEnvironment(value))
     }
 
     static ExpandEnvironment(text) {
