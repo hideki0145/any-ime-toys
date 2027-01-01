@@ -1,7 +1,7 @@
 ﻿AnyImeToys {VERSION}
 https://github.com/{REPOSITORY}
 
-Copyright (c) 2026 Hideki Miyamoto
+Copyright (c) 2026-2027 Hideki Miyamoto
 
 使い方は、上記のページのREADMEを参照してください。
 

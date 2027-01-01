@@ -19,7 +19,7 @@
 ;@Ahk2Exe-SetFileVersion 1.4.0
 ;@Ahk2Exe-SetName AnyImeToys
 ;@Ahk2Exe-SetDescription AnyImeToys
-;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026 Hideki Miyamoto
+;@Ahk2Exe-SetCopyright AnyImeToys (c) 2026-2027 Hideki Miyamoto
 ;@Ahk2Exe-SetOrigFilename AnyImeToys.exe
 
 ; 既存のインスタンスが存在する場合、終了して新たにインスタンスを開始する

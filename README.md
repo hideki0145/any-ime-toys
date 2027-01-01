@@ -250,4 +250,4 @@ Releaseのexeには、AutoHotkey本体を含むため、exeは[GPL v3](https://w
 
 ## Copyright
 
-(c) 2026 Hideki Miyamoto
+(c) 2026-2027 Hideki Miyamoto
