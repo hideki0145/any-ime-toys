@@ -1,5 +1,5 @@
 ﻿AnyImeToys.exeに含まれる第三者のソフトウェアの、著作権とライセンスの表示です。
-AutoHotkey 2.0.35のソースコードから転記しています。
+AutoHotkey 2.0.36のソースコードから転記しています。
 
 AnyImeToys.exeの全体は、GNU General Public License version 3(GPL-3.0.txt)の条件で配布します。
 
